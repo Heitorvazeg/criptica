@@ -1,0 +1,124 @@
+// Modelo de dados do MVP (plano técnico, "Modelo de dados no Postgres").
+// Nomes no código em inglês; colunas em snake_case via @map.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// "Publicada" não é um status: é derivada de publish_date <= hoje.
+enum ClueStatus {
+  draft
+  review
+  approved
+  scheduled
+}
+
+enum PlayOutcome {
+  solved
+  revealed
+}
+
+/// Uma pista.
+model Clue {
+  id          Int         @id @default(autoincrement())
+  number      Int         @unique
+  publishDate DateTime?   @unique @map("publish_date") @db.Date
+  text        String
+  enumeration String
+  answer      String
+  /// Gravada pela API com normalizar() do pacote shared, nunca à mão.
+  answerNorm  String      @map("answer_norm")
+  types       String[]
+  /// 1 a 3 (calendário de dificuldade do guia).
+  difficulty  Int         @db.SmallInt
+  /// Marcações: [{ role, span, becomes? }]
+  annotations Json        @default("[]")
+  /// Textos das dicas 2 e 3: { trick, fodder }
+  hints       Json        @default("{}")
+  explanation String
+  status      ClueStatus  @default(draft)
+  author      String
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  plays      Play[]
+  dailyStats ClueDailyStats?
+
+  @@map("clues")
+}
+
+/// Um aparelho/navegador anônimo.
+model Player {
+  /// UUID gerado no navegador.
+  id         String   @id @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+  /// Nulo até existirem contas (fase 3).
+  userId     String?  @map("user_id") @db.Uuid
+
+  plays Play[]
+
+  @@map("players")
+}
+
+/// Uma partida de um jogador numa pista.
+model Play {
+  id              String       @id @default(uuid()) @db.Uuid
+  playerId        String       @map("player_id") @db.Uuid
+  clueId          Int          @map("clue_id")
+  startedAt       DateTime     @default(now()) @map("started_at")
+  finishedAt      DateTime?    @map("finished_at")
+  /// Nulo enquanto a partida está aberta (ou abandonada, depois que o dia acaba).
+  outcome         PlayOutcome?
+  hintsUsed       Int          @default(0) @map("hints_used") @db.SmallInt
+  lettersRevealed Int          @default(0) @map("letters_revealed") @db.SmallInt
+  wrongGuesses    Int          @default(0) @map("wrong_guesses")
+  durationMs      Int?         @map("duration_ms")
+  /// Definido pelo servidor ao criar a partida.
+  fromArchive     Boolean      @default(false) @map("from_archive")
+
+  player  Player  @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  clue    Clue    @relation(fields: [clueId], references: [id])
+  guesses Guess[]
+
+  @@unique([playerId, clueId])
+  @@index([clueId, outcome])
+  @@index([playerId, startedAt])
+  @@map("plays")
+}
+
+/// Um palpite errado (com o número certo de letras).
+model Guess {
+  id        BigInt   @id @default(autoincrement())
+  playId    String   @map("play_id") @db.Uuid
+  guessNorm String   @map("guess_norm")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  play Play @relation(fields: [playId], references: [id], onDelete: Cascade)
+
+  @@index([playId])
+  @@map("guesses")
+}
+
+/// Cache das estatísticas do dia, atualizado a cada 5 minutos.
+model ClueDailyStats {
+  clueId      Int      @id @map("clue_id")
+  players     Int
+  solved      Int
+  revealed    Int
+  avgHints    Float?   @map("avg_hints")
+  medianMs    Int?     @map("median_ms")
+  /// { "0": n, "1": n, "2": n, "3": n }
+  stars       Json
+  /// [{ guess, count }]
+  topWrong    Json     @map("top_wrong")
+  refreshedAt DateTime @default(now()) @map("refreshed_at")
+
+  clue Clue @relation(fields: [clueId], references: [id], onDelete: Cascade)
+
+  @@map("clue_daily_stats")
+}

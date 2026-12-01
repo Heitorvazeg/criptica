@@ -1,0 +1,46 @@
+import { conteudoDica } from './dicas';
+
+const soldado = {
+  types: ['composicao'],
+  annotations: [
+    { role: 'fodder', span: 'Estrela', becomes: 'SOL' },
+    { role: 'indicator', span: 'e' },
+    { role: 'fodder', span: 'cubo de jogo', becomes: 'DADO' },
+    { role: 'link', span: 'formam' },
+    { role: 'definition', span: 'o militar' },
+  ],
+  hints: {
+    trick: 'A resposta é feita de partes em sequência.',
+    fodder: 'estrela → SOL; cubo de jogo → DADO',
+  },
+};
+
+describe('conteudoDica', () => {
+  it('degrau 1 mostra só a definição', () => {
+    expect(conteudoDica(soldado, 1)).toEqual({ step: 1, spans: ['o militar'] });
+  });
+
+  it('degrau 2 mostra indicadores e tipo', () => {
+    expect(conteudoDica(soldado, 2)).toEqual({
+      step: 2,
+      spans: ['e'],
+      types: ['composicao'],
+      text: 'A resposta é feita de partes em sequência.',
+    });
+  });
+
+  it('degrau 3 mostra a matéria-prima com as trocas', () => {
+    const d = conteudoDica(soldado, 3);
+    expect(d.step).toBe(3);
+    expect(d.spans).toEqual([
+      { span: 'Estrela', becomes: 'SOL' },
+      { span: 'cubo de jogo', becomes: 'DADO' },
+    ]);
+  });
+
+  it('nenhum degrau entrega a resposta', () => {
+    for (const s of [1, 2, 3] as const) {
+      expect(JSON.stringify(conteudoDica(soldado, s))).not.toContain('SOLDADO');
+    }
+  });
+});

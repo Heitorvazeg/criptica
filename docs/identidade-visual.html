@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identidade visual · CRÍPTICA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#FBF8F3; --cartao:#FFFFFF; --tinta:#6A3D9E; --tinta-forte:#4E2A7A; --tinta-suave:#EFE8F7;
+  --grafite:#1F1D24; --lapis:#6B6773; --linha:#E4E0EA;
+  --def:#CFE0FB; --ind:#FDD9B5; --mat:#CFEED3; --lig:#E9E9EC;
+  --def-sub:#3B6FD1;
+  --grifo:#E3D3F6; --marca:#FBC88E; --pauta:#E9E2D6;
+  --sombra:0 1px 2px rgba(31,29,36,.06), 0 6px 24px rgba(31,29,36,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --papel:#17151C; --cartao:#201D27; --tinta:#B18BE0; --tinta-forte:#CBAEF0; --tinta-suave:#2C2538;
+  --grafite:#EEEAF3; --lapis:#A39EAD; --linha:#34303D;
+  --def:rgba(120,165,245,.38); --ind:rgba(245,160,85,.38); --mat:rgba(110,205,125,.34); --lig:rgba(200,200,210,.22);
+  --def-sub:#8FB2F5; --sombra:none; color-scheme:dark;
+  --grifo:rgba(177,139,224,.34); --marca:rgba(251,200,142,.55); --pauta:#2C2833;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--grafite);font:16px/1.55 'Fira Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+a{color:var(--tinta)}
+button{font:inherit;cursor:pointer}
+.serif{font-family:'Literata',Georgia,serif}
+
+/* ---------- grifo (assinatura) ---------- */
+.hl{
+  --c:var(--mat);
+  background-image:linear-gradient(100deg,transparent 0 .6%,var(--c) 1.6% 97.4%,transparent 99%);
+  background-repeat:no-repeat;background-position:0 62%;background-size:0% 80%;
+  border-radius:.25em .45em .3em .5em;padding:0 .12em;margin:0 -.04em;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  transition:background-size .55s cubic-bezier(.6,.1,.3,1);
+}
+.hl.on,.hl.fixo{background-size:100% 80%}
+.hl.d{--c:var(--def)} .hl.i{--c:var(--ind)} .hl.m{--c:var(--mat)} .hl.l{--c:var(--lig)}
+.hl.d.on,.hl.d.fixo{text-decoration:underline;text-decoration-color:var(--def-sub);text-decoration-thickness:2px;text-underline-offset:4px}
+.hl.tinta{--c:var(--grifo)}
+/* detalhes de papel */
+.jogo .pista{background-image:repeating-linear-gradient(to bottom,transparent 0 calc(1.42em - 1px),var(--pauta) calc(1.42em - 1px) 1.42em);padding-bottom:2px}
+.share{position:relative}
+.share::before{content:"";position:absolute;top:-10px;left:50%;width:78px;height:20px;transform:translateX(-50%) rotate(-3deg);background:var(--grifo);opacity:.85;clip-path:polygon(3% 0,97% 4%,100% 50%,97% 100%,2% 96%,0 50%)}
+.expl{position:relative;border-top-right-radius:0}
+.expl::after{content:"";position:absolute;top:-1px;right:-1px;width:20px;height:20px;background:linear-gradient(225deg,var(--papel) 50%,var(--linha) 50% calc(50% + 1px),var(--tinta-suave) calc(50% + 1px));border-bottom-left-radius:5px}
+.dobra{position:relative}
+.dobra::after{content:"";position:absolute;top:-1px;right:-1px;width:16px;height:16px;background:linear-gradient(225deg,var(--papel) 50%,var(--linha) 50% calc(50% + 1px),var(--tinta-suave) calc(50% + 1px));border-bottom-left-radius:4px}
+
+/* ---------- topo ---------- */
+header.topo{padding:28px 0 8px}
+.topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tema{border:1px solid var(--linha);background:var(--cartao);color:var(--grafite);border-radius:999px;padding:6px 14px;font-size:14px}
+.selo{font-size:13px;color:var(--lapis)}
+
+/* ---------- logo ---------- */
+.logo{display:inline-flex;gap:4px}
+.logo span{position:relative;isolation:isolate;width:30px;height:34px;border:1.5px solid var(--grafite);border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:17px;background:var(--cartao);color:var(--grafite)}
+.logo span.g::before{content:"";position:absolute;z-index:-1;left:-12%;right:-12%;top:41%;height:36%;background:var(--marca);border-radius:2px 5px 3px 6px;transform:rotate(-5deg)}
+.logo.inv span{border-color:#fff;background:transparent;color:#fff}
+.logo.inv span.g::before{background:rgba(251,200,142,.6)}
+.logo.grande span{width:min(52px,calc((100vw - 60px)/8));height:min(60px,calc((100vw - 60px)/8*1.15));font-size:min(30px,calc((100vw - 60px)/14));border-radius:8px;border-width:2px}
+
+/* ---------- hero ---------- */
+.hero{padding-top:40px;padding-bottom:24px}
+.hero h1{font-family:'Literata',serif;font-weight:500;font-size:clamp(30px,5vw,52px);line-height:1.15;margin:22px 0 14px;max-width:820px;letter-spacing:-.01em}
+.hero p{max-width:640px;color:var(--lapis);font-size:18px;margin:0}
+
+section.bloco{padding:44px 0;border-top:1px solid var(--linha)}
+.rotulo{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta);margin:0 0 6px}
+h2{font-family:'Literata',serif;font-weight:500;font-size:clamp(24px,3.2vw,32px);margin:0 0 10px;line-height:1.2}
+.intro{color:var(--lapis);max-width:680px;margin:0 0 26px}
+
+/* ---------- paleta ---------- */
+.grade{display:grid;gap:14px}
+.g5{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.amostra{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+.amostra .cor{height:84px;border-bottom:1px solid var(--linha)}
+.amostra .txt{padding:10px 12px;font-size:14px}
+.amostra b{display:block}
+.amostra code{font-size:12.5px;color:var(--lapis)}
+.marcas{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:22px}
+.marca{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:16px}
+.marca .ex{font-family:'Literata',serif;font-size:22px;margin-bottom:6px}
+.marca small{color:var(--lapis);font-size:13px;display:block}
+.regra{margin-top:20px;background:var(--tinta-suave);border-radius:12px;padding:14px 16px;font-size:15px}
+
+/* ---------- tipografia ---------- */
+.tipos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.tipo{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:20px}
+.tipo .nome{font-size:13px;color:var(--lapis);margin-bottom:10px}
+.tipo .grande{font-size:28px;line-height:1.3}
+
+/* ---------- logos ---------- */
+.logos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.lcard{border-radius:12px;border:1px solid var(--linha);min-height:170px;display:grid;place-items:center;padding:22px;position:relative}
+.lcard small{position:absolute;left:14px;bottom:10px;font-size:12.5px;color:var(--lapis)}
+.lcard.roxo{background:#6A3D9E;border-color:#6A3D9E}
+.lcard.roxo small{color:#E5D9F4}
+.lcard.dobra{border-top-right-radius:0}
+.lcard{container-type:inline-size}
+.lcard .logo.grande{gap:3px}
+.lcard .logo.grande span{width:min(44px,calc((100cqi - 70px)/8));height:min(50px,calc((100cqi - 70px)/8*1.15));font-size:min(25px,calc((100cqi - 70px)/14));border-radius:6px}
+.lcard.claro{background:var(--cartao)}
+.icone{width:84px;height:84px;border-radius:20px;background:#6A3D9E;display:grid;place-items:center}
+.icone span{position:relative;isolation:isolate;width:46px;height:52px;border-radius:7px;border:2.5px solid #fff;color:#fff;font:700 30px 'Fira Sans';display:grid;place-items:center}
+.icone span::before{content:"";position:absolute;z-index:-1;left:-14%;right:-14%;top:41%;height:36%;background:rgba(251,200,142,.65);border-radius:2px 5px 3px 6px;transform:rotate(-6deg)}
+
+/* ---------- telas ---------- */
+.telas{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.fone{width:390px;max-width:100%;background:var(--papel);border:1px solid var(--linha);border-radius:34px;box-shadow:var(--sombra);overflow:hidden;position:relative}
+.fone .barra{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px}
+.fone .barra .logo span{width:19px;height:22px;font-size:11px;border-radius:3.5px;border-width:1.2px}
+.mini{font-size:13px;color:var(--lapis)}
+.seq{font-size:13px;font-weight:600;color:var(--tinta-forte);background:linear-gradient(100deg,transparent 0 2%,var(--grifo) 4% 96%,transparent 98%) 0 60%/100% 82% no-repeat;border-radius:3px 6px 4px 7px;padding:1px 7px}
+.legenda-tela{font-size:13px;color:var(--lapis);text-align:center;margin-top:10px}
+
+.jogo{padding:18px 20px 22px}
+.meta{font-size:13px;color:var(--lapis);display:flex;justify-content:space-between}
+.pista{font-family:'Literata',serif;font-size:27px;line-height:1.42;margin:14px 0 4px;font-weight:450}
+.pista .en{color:var(--lapis);font-size:.85em}
+.tipo-dica{min-height:44px;font-size:14px;color:var(--lapis);margin:6px 0 6px}
+.tipo-dica b{color:var(--grafite)}
+
+.caixas{display:flex;gap:6px;justify-content:center;margin:12px 0 8px;outline:none}
+.cx{width:42px;height:50px;border:1.5px solid var(--linha);border-radius:6px;background:var(--cartao);display:grid;place-items:center;font:700 22px 'Fira Sans';color:var(--grafite);transition:border-color .2s}
+.cx.cheia{border-color:var(--grafite)}
+.cx.atual{border-color:var(--tinta);box-shadow:0 0 0 3px var(--tinta-suave)}
+.cx.dada{color:var(--tinta);border-style:dashed;border-color:var(--tinta)}
+.cx.ok{animation:vira .5s ease forwards}
+@keyframes vira{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}51%{background:var(--tinta);color:#fff;border-color:var(--tinta)}100%{transform:rotateX(0);background:var(--tinta);color:#fff;border-color:var(--tinta)}}
+.caixas.treme{animation:treme .35s}
+@keyframes treme{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.aviso{text-align:center;font-size:14px;color:var(--lapis);min-height:22px}
+
+.acoes{display:flex;gap:8px;margin-top:10px}
+.btn{border-radius:12px;padding:12px 16px;font-weight:600;font-size:15px;border:1.5px solid var(--linha);background:var(--cartao);color:var(--grafite)}
+.btn.prim{background:var(--tinta);border-color:var(--tinta);color:#fff;flex:1}
+:root[data-theme="dark"] .btn.prim{color:#17151C}
+.btn:disabled{opacity:.45;cursor:default}
+
+.regua{margin-top:16px;border-top:1px solid var(--linha);padding-top:12px}
+.regua .t{font-size:12.5px;color:var(--lapis);margin-bottom:8px;display:flex;justify-content:space-between}
+.degraus{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.degrau{border:1px solid var(--linha);background:var(--cartao);color:var(--grafite);border-radius:10px;padding:8px 5px;font-size:12.5px;line-height:1.25;text-align:left;min-height:62px;transition:background .3s}
+.degrau .n{display:inline-block;white-space:nowrap;font-size:10.5px;font-weight:600;color:var(--grafite);background:var(--c);border-radius:2px 5px 3px 6px;padding:0 6px;margin-bottom:4px}
+.degrau[data-step="1"]{--c:var(--def)} .degrau[data-step="2"]{--c:var(--ind)} .degrau[data-step="3"]{--c:var(--mat)}
+.degrau.feito{background:color-mix(in srgb,var(--c) 60%,var(--cartao));border-color:transparent;color:var(--grafite)}
+.degrau:disabled:not(.feito){opacity:.45;cursor:default}
+.extras{display:flex;justify-content:space-between;margin-top:8px}
+.link{background:none;border:0;color:var(--tinta);font-size:13.5px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+
+/* explicação */
+.fim{display:none;padding:4px 20px 22px}
+.fim.on{display:block}
+.clique{font-family:'Literata',serif;font-size:30px;font-weight:600;color:var(--tinta);margin:6px 0 4px}
+.estrelas{font-size:22px;letter-spacing:3px;color:var(--tinta)}
+.estrelas .v{color:var(--linha)}
+.expl{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:14px;margin-top:12px;font-size:14.5px}
+.expl .pista{font-size:21px;margin:0 0 8px}
+.chaves{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--lapis);margin:6px 0 8px}
+.chaves i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.dist{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;border-top-right-radius:0;padding:12px;margin-top:8px;font-size:12.5px}
+.dist .lbl{color:var(--lapis);margin-bottom:6px}
+.barra-e{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:8px;margin:3px 0}
+.barra-e span{color:var(--tinta);letter-spacing:1px}
+.barra-e i{display:block;height:10px;border-radius:2px 5px 3px 6px;background:var(--grifo)}
+.barra-e.top i{background:var(--tinta)}
+.barra-e em{font-style:normal;color:var(--lapis);text-align:right}
+.errado{margin-top:8px;padding-top:8px;border-top:1px dashed var(--linha)}
+.errado span{color:var(--lapis)}
+.nav-fone{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--lapis);margin-top:14px;padding-top:10px;border-top:1px solid var(--linha)}
+.nav-links{display:flex;gap:16px;justify-content:center;font-size:13px;margin-top:14px;padding-top:10px;border-top:1px solid var(--linha)}
+.nav-links a{color:var(--lapis);text-decoration:none}
+.nav-links a.at{color:var(--tinta);font-weight:600}
+.stats div{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:19px}
+.stats span{font-size:11.5px;color:var(--lapis)}
+
+/* arquivo */
+.arq{padding:14px 20px 24px}
+.arq h3{font-family:'Literata',serif;font-weight:500;font-size:24px;margin:6px 0 2px}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.semana .dn{font-size:11.5px;color:var(--lapis);text-align:center}
+.dia{aspect-ratio:1/1.15;border:1.5px solid var(--linha);border-radius:6px;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--cartao);color:var(--grafite)}
+.dia.s1{background:color-mix(in srgb,var(--tinta) 22%,var(--cartao));border-color:transparent}
+.dia.s2{background:color-mix(in srgb,var(--tinta) 50%,var(--cartao));border-color:transparent;color:#fff}
+.dia.s3{background:var(--tinta);border-color:transparent;color:#fff}
+.dia.s0{border-style:dashed}
+.dia.hoje{outline:2px solid var(--tinta);outline-offset:2px}
+.dia.vazio{border:0;background:none}
+.dia.fut{color:var(--linha)}
+.escala{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--lapis);margin-top:14px;flex-wrap:wrap}
+.escala .dia{width:22px;font-size:0;aspect-ratio:1/1.15}
+.share{margin-top:18px;background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:14px;font-size:14.5px;line-height:1.6}
+.share .lbl{font-size:12px;color:var(--lapis);margin-bottom:6px}
+
+/* voz */
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--cartao);border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--linha)}
+th{font-size:13px;color:var(--lapis);font-weight:600}
+td.nao{color:var(--lapis);text-decoration:line-through;text-decoration-color:var(--lapis)}
+td.sim{font-weight:600}
+.lista-nao{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.lista-nao div{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:14px;font-size:14.5px}
+.lista-nao b{display:block;margin-bottom:2px}
+footer{padding:36px 0 60px;color:var(--lapis);font-size:13.5px;border-top:1px solid var(--linha)}
+
+@media (max-width:440px){
+  .cx{width:38px;height:46px;font-size:20px}
+  .pista{font-size:24px}
+  .fone{border-radius:24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- navegador (moldura) ---------- */
+.nav-moldura{max-width:980px;margin:0 auto;border:1px solid var(--linha);border-radius:14px;overflow:hidden;box-shadow:var(--sombra);background:var(--papel)}
+.nav-topo{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--cartao);border-bottom:1px solid var(--linha)}
+.nav-topo .bolas{display:flex;gap:6px}
+.nav-topo .bolas i{width:10px;height:10px;border-radius:50%;background:var(--linha);display:block}
+.nav-topo .url{flex:1;max-width:420px;margin:0 auto;background:var(--papel);border:1px solid var(--linha);border-radius:999px;font-size:12.5px;color:var(--lapis);padding:3px 14px;text-align:center}
+.tela-web{background:var(--papel);position:relative}
+
+/* ---------- página inicial ---------- */
+.ini-faixa{padding:18px 16px 30px;border-bottom:1px solid var(--linha);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--pauta) 31px 32px);
+  background-color:color-mix(in srgb,var(--papel) 70%,var(--tinta-suave))}
+.ini-col{max-width:620px;margin:0 auto}
+.ini-topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.ini-topo a{font-weight:600;font-size:14px;color:var(--grafite);text-decoration:none}
+.icone-mini{width:30px;height:34px;border:1.5px solid var(--grafite);border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:17px;position:relative;isolation:isolate;background:var(--cartao);color:var(--grafite)}
+.icone-mini::before{content:"";position:absolute;z-index:-1;left:-14%;right:-14%;top:41%;height:36%;background:var(--marca);border-radius:2px 5px 3px 6px;transform:rotate(-5deg)}
+.cartao-hoje{background:var(--cartao);border:1px solid var(--linha);border-radius:16px;border-top-right-radius:0;padding:26px 22px 20px;text-align:center;box-shadow:var(--sombra);position:relative}
+.cartao-hoje::after{content:"";position:absolute;top:-1px;right:-1px;width:24px;height:24px;background:linear-gradient(225deg,color-mix(in srgb,var(--papel) 70%,var(--tinta-suave)) 50%,var(--linha) 50% calc(50% + 1px),var(--tinta-suave) calc(50% + 1px));border-bottom-left-radius:6px}
+.cartao-hoje h3{font-family:'Literata',serif;font-weight:600;font-size:22px;margin:0 0 10px}
+.cartao-hoje .pista-g{font-family:'Literata',serif;font-size:clamp(21px,3.4vw,26px);line-height:1.4;margin:0 auto 20px;max-width:500px}
+.cartao-hoje .btn.prim{min-width:190px;flex:none}
+.cartao-hoje .data{font-size:13px;color:var(--lapis);margin-top:12px}
+.msg-seq{text-align:center;margin:22px 0 14px;font-weight:600;font-size:15px}
+.dias{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.dcard{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:12px 4px 9px;text-align:center;font-size:13px;font-weight:600;color:var(--grafite);text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.dcard .mcx{width:26px;height:30px;border-radius:5px;border:1.5px solid var(--grafite);display:grid;place-items:center;font-size:11px;font-weight:700}
+.dcard .mcx.s2{background:color-mix(in srgb,var(--tinta) 50%,var(--cartao));border-color:transparent;color:#fff}
+.dcard .mcx.s3{background:var(--tinta);border-color:transparent;color:#fff}
+.dcard .mcx.hj{border-color:var(--tinta);border-style:dashed;color:var(--tinta)}
+.dcard .est{font-size:10px;color:var(--tinta);letter-spacing:1px;font-weight:400;min-height:12px}
+.dcard.hoje{outline:2px solid var(--tinta);outline-offset:-2px}
+.ini-lista{padding:24px 16px 20px}
+.ini-lista h4{font-size:15px;margin:0 0 10px}
+.item{display:flex;gap:14px;align-items:flex-start;background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.item .mcx{flex:none;width:30px;height:34px;border-radius:5px;border:1.5px solid var(--grafite);display:grid;place-items:center;font-weight:700;font-size:13px}
+.item .mcx.s3{background:var(--tinta);color:#fff;border-color:transparent}
+.item .mcx.s2{background:color-mix(in srgb,var(--tinta) 50%,var(--cartao));color:#fff;border-color:transparent}
+.item .corpo{flex:1;min-width:0}
+.item .tag{font-size:12px;color:var(--lapis);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.item .tag b{font-weight:500;color:var(--grafite);background:var(--papel);border:1px solid var(--linha);border-radius:999px;padding:0 8px}
+.item .pt{font-family:'Literata',serif;font-size:17px;margin:2px 0}
+.item .rod{font-size:12px;color:var(--lapis);display:flex;justify-content:space-between}
+.item .rod .es{color:var(--tinta);letter-spacing:1px}
+.ini-rodape{display:flex;gap:18px;justify-content:center;font-size:13.5px;padding:14px 16px 20px;border-top:1px solid var(--linha)}
+.ini-rodape a{color:var(--lapis);text-decoration:none}
+.ini-rodape a.at{color:var(--tinta);font-weight:600}
+
+/* ---------- tela de jogo ---------- */
+.play{padding:14px 16px 18px;min-height:640px;display:flex;flex-direction:column}
+.play .col{max-width:620px;margin:0 auto;width:100%;display:flex;flex-direction:column;flex:1}
+.play-topo{display:flex;align-items:center;gap:12px}
+.play-topo .voltar{font-size:22px;background:none;border:0;color:var(--grafite);padding:0 4px}
+.play-topo .info{flex:1;line-height:1.25}
+.play-topo .info b{font-size:14px;display:block}
+.play-topo .info span{font-size:12px;color:var(--lapis)}
+.circ{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--grafite);display:grid;place-items:center;font-weight:700;font-size:14px;background:none;color:var(--grafite)}
+.play-pista{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:12px 16px;margin:14px 0 22px;font-family:'Literata',serif;font-size:clamp(20px,3vw,24px);line-height:1.5;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 calc(1.5em - 1px),var(--pauta) calc(1.5em - 1px) 1.5em);background-origin:content-box;background-clip:padding-box}
+.play-pista .en{color:var(--lapis);font-size:.85em}
+.play .caixas .cx{width:46px;height:54px;font-size:24px}
+.play .caixas .cx{cursor:pointer}
+.medidor{display:flex;flex-direction:column;align-items:center;margin:16px 0 6px;gap:2px}
+.medidor .es{font-size:22px;letter-spacing:6px;color:var(--tinta)}
+.medidor .es .v{color:var(--linha)}
+.medidor small{font-size:12.5px;color:var(--lapis)}
+.play-dica{text-align:center;font-size:14px;color:var(--lapis);min-height:24px;margin:4px 0}
+.play-btns{display:flex;gap:10px;justify-content:center;margin:10px 0 0;position:relative}
+.play-btns .btn{min-width:130px}
+.btn.dicas{background:var(--cartao)}
+.btn.dicas .chips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px}
+.btn.dicas .chips i{width:8px;height:8px;border-radius:2px;display:block;opacity:.35}
+.btn.dicas .chips i.on{opacity:1}
+.painel{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:min(360px,92vw);background:var(--cartao);border:1px solid var(--linha);border-radius:14px;box-shadow:0 10px 30px rgba(31,29,36,.14);padding:12px;display:none;z-index:5;text-align:left}
+.painel.on{display:block}
+.painel .degraus{grid-template-columns:1fr}
+.painel .degrau{min-height:0;display:flex;align-items:center;gap:8px}
+.painel .degrau .n{margin:0}
+.painel .degrau br{display:none}
+.painel .extras{margin-top:6px}
+.teclado{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:7px}
+.teclado .lin{display:flex;gap:6px;justify-content:center}
+.tecla{flex:1;max-width:56px;height:46px;border-radius:7px;border:1px solid var(--linha);border-bottom-width:2px;background:var(--cartao);color:var(--grafite);font:600 16px 'Fira Sans';padding:0}
+.tecla.larga{max-width:84px;flex:1.5}
+.tecla:active{transform:translateY(1px)}
+.play-fim{position:absolute;inset:0;background:var(--papel);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:6;overflow:auto}
+.play-fim.on{display:flex}
+.play-fim .caixa{max-width:460px;width:100%}
+@media (max-width:560px){
+  .dias{grid-template-columns:repeat(3,1fr)}
+  .play .caixas .cx{width:38px;height:46px;font-size:20px}
+  .tecla{height:42px;font-size:14px}
+  .teclado .lin{gap:4px}
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <span class="selo">Proposta de identidade visual · v2</span>
+    <button class="tema" id="tema">Modo escuro</button>
+  </div>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div class="logo grande" aria-label="CRÍPTICA"><span>C</span><span>R</span><span class="g">Í</span><span>P</span><span>T</span><span>I</span><span>C</span><span>A</span></div>
+  <h1>Uma frase comum que, <span class="hl i fixo">grifada</span> do jeito certo, revela <span class="hl d fixo">outra coisa</span>.</h1>
+  <p>O conceito é o marca-texto: papel, tinta e grifo. Caderno de estudante e revistinha de banca, não app de tecnologia.</p>
+</div>
+
+<!-- INÍCIO -->
+<section class="bloco">
+<div class="wrap">
+  <p class="rotulo">Página inicial</p>
+  <h2>A pista do dia <span class="hl tinta fixo">em destaque</span></h2>
+  <p class="intro">Mesmo esqueleto da referência (pista em destaque, sequência, últimos dias e uma lista abaixo), adaptado ao MVP: sem login, sem área de membros e sem comunidade. A faixa do topo é uma folha pautada.</p>
+
+  <div class="nav-moldura">
+    <div class="nav-topo"><span class="bolas"><i></i><i></i><i></i></span><span class="url">criptica.com.br</span></div>
+    <div class="tela-web">
+      <div class="ini-faixa">
+        <div class="ini-col">
+          <div class="ini-topo">
+            <a href="#"><span class="hl tinta fixo">Como jogar</span></a>
+            <span class="icone-mini" aria-label="CRÍPTICA">Í</span>
+          </div>
+          <div class="cartao-hoje">
+            <h3>Pista de hoje</h3>
+            <div class="pista-g">Estrela e cubo de jogo formam o militar <span style="color:var(--lapis)">(7)</span></div>
+            <a class="btn prim" href="#play" style="display:inline-block;text-decoration:none">Decifrar</a>
+            <div class="data">Pista #042 · quinta, 10 de dezembro de 2026 · por Equipe CRÍPTICA</div>
+          </div>
+          <div class="msg-seq"><span class="hl tinta fixo">Você está em 5 dias seguidos</span></div>
+          <div class="dias">
+            <a class="dcard hoje" href="#play"><span class="mcx hj">?</span>Hoje<span class="est"></span></a>
+            <a class="dcard" href="#arquivo"><span class="mcx s2">9</span>Qua<span class="est">★★☆</span></a>
+            <a class="dcard" href="#arquivo"><span class="mcx s3">8</span>Ter<span class="est">★★★</span></a>
+            <a class="dcard" href="#arquivo"><span class="mcx s3">7</span>Seg<span class="est">★★★</span></a>
+            <a class="dcard" href="#arquivo"><span class="mcx s2">6</span>Dom<span class="est">★★☆</span></a>
+            <a class="dcard" href="#arquivo"><span class="mcx" style="font-size:14px;letter-spacing:-1px">···</span>Ver todas<span class="est"></span></a>
+          </div>
+        </div>
+      </div>
+      <div class="ini-lista">
+        <div class="ini-col">
+          <h4>Para hoje</h4>
+          <div class="item">
+            <span class="mcx">?</span>
+            <div class="corpo">
+              <div class="tag"><span>Como jogar · aprenda o anagrama</span></div>
+              <div class="pt"><span class="hl m fixo">Amor</span> <span class="hl i fixo">bagunçado</span> na <span class="hl d fixo">capital italiana</span> (4)</div>
+              <div class="rod"><span>Tutorial com as dicas abertas</span></div>
+            </div>
+          </div>
+          <div class="item">
+            <span class="mcx s2">41</span>
+            <div class="corpo">
+              <div class="tag"><span>Pista #041 · ontem</span><b>2.876 jogaram</b></div>
+              <div class="pt">Uva seca e clima formam uma diversão (10)</div>
+              <div class="rod"><span>quarta, 9 de dezembro · por Equipe</span><span class="es">★★☆</span></div>
+            </div>
+          </div>
+          <div class="item">
+            <span class="mcx s3">40</span>
+            <div class="corpo">
+              <div class="tag"><span>Pista #040 · terça</span><b>3.102 jogaram</b></div>
+              <div class="pt">Lar: início de cada amigo sempre amado (4)</div>
+              <div class="rod"><span>terça, 8 de dezembro · por Equipe</span><span class="es">★★★</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="ini-rodape"><a class="at" href="#">Hoje</a><a href="#arquivo">Arquivo</a><a href="#">Estatísticas</a><a href="#">Como jogar</a></nav>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- JOGO (aba de play) -->
+<section class="bloco" id="play">
+<div class="wrap">
+  <p class="rotulo">Tela de jogo</p>
+  <h2>Pista, caixas e <span class="hl tinta fixo">teclado</span></h2>
+  <p class="intro">O "par" da referência virou o medidor de estrelas: ele mostra quantas estrelas você leva se acertar agora, e perde uma a cada ajuda, como na pontuação do guia. O botão de dicas abre a escada com as cores de cada peça. Esta tela também é jogável: use o teclado na tela ou o do computador (clique nela antes).</p>
+
+  <div class="nav-moldura">
+    <div class="nav-topo"><span class="bolas"><i></i><i></i><i></i></span><span class="url">criptica.com.br/pista/42</span></div>
+    <div class="tela-web" id="playTela">
+      <div class="play"><div class="col">
+        <div class="play-topo">
+          <a class="voltar" href="#" aria-label="Voltar ao início" style="text-decoration:none;color:var(--grafite)">←</a>
+          <div class="info"><b>Quinta, 10 de dezembro de 2026</b><span>Pista #042 · nível médio · por Equipe CRÍPTICA</span></div>
+          <button class="circ" aria-label="Como jogar">?</button>
+          <span class="icone-mini" style="width:26px;height:30px;font-size:15px">Í</span>
+        </div>
+
+        <div class="play-pista" id="pPista">
+          <span class="hl m" data-r="m">Estrela</span> <span class="hl i" data-r="i">e</span> <span class="hl m" data-r="m">cubo de jogo</span> <span class="hl l" data-r="l">formam</span> <span class="hl d" data-r="d">o militar</span> <span class="en">(7)</span>
+        </div>
+
+        <div class="caixas" id="pCaixas"></div>
+        <div class="medidor"><div class="es" id="pEst"></div><small id="pEstTxt">3 estrelas se acertar agora</small></div>
+        <div class="play-dica" id="pDica">&nbsp;</div>
+
+        <div class="play-btns">
+          <div class="painel" id="pPainel">
+            <div class="degraus">
+              <button class="degrau" data-step="1"><span class="n">1 · definição</span><br>Onde está a definição?</button>
+              <button class="degrau" data-step="2" disabled><span class="n">2 · truque</span><br>Qual é o truque?</button>
+              <button class="degrau" data-step="3" disabled><span class="n">3 · matéria-prima</span><br>Com o que eu trabalho?</button>
+            </div>
+            <div class="extras">
+              <button class="link" id="pLetra">Revelar uma letra</button>
+              <button class="link" id="pRevelar">Ver a resposta</button>
+            </div>
+          </div>
+          <button class="btn dicas" id="pDicasBtn">Dicas<span class="chips"><i style="background:var(--def-sub)"></i><i style="background:#F0A35E"></i><i style="background:#5DBB6E"></i></span></button>
+          <button class="btn prim" id="pDecifrar" style="flex:none">Decifrar</button>
+        </div>
+
+        <div class="teclado" id="pTeclado"></div>
+      </div></div>
+
+      <div class="play-fim" id="pFim">
+        <div class="caixa">
+          <div class="clique" id="pTitulo"></div>
+          <div class="estrelas" id="pEstrelas"></div>
+          <div class="expl">
+            <div class="pista" id="pPistaFim"></div>
+            <div class="chaves">
+              <span><i style="background:var(--def)"></i>definição</span>
+              <span><i style="background:var(--ind)"></i>indicador</span>
+              <span><i style="background:var(--mat)"></i>matéria-prima</span>
+              <span><i style="background:var(--lig)"></i>ligação</span>
+            </div>
+            <div><b>SOLDADO</b>: estrela = SOL, cubo de jogo = DADO. SOL + DADO = SOLDADO, um militar.</div>
+          </div>
+          <div class="stats">
+            <div><b>3.214</b><span>jogaram hoje</span></div>
+            <div><b>71%</b><span>resolveram sem revelar</span></div>
+            <div><b>2min10</b><span>tempo mediano</span></div>
+          </div>
+          <div class="acoes"><button class="btn prim" id="pCompartilhar">Compartilhar</button><a class="btn" href="#" style="text-decoration:none;text-align:center">Início</a></div>
+          <div class="aviso" id="pAviso">&nbsp;</div>
+          <div class="nav-fone"><span>Volte amanhã para a pista #043</span><button class="link" id="pReiniciar">reiniciar maquete</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- TELAS -->
+<section class="bloco">
+<div class="wrap">
+  <p class="rotulo">No celular</p>
+  <h2>Como fica no <span class="hl tinta fixo">celular</span></h2>
+  <p class="intro">A primeira tela é jogável: digite a resposta, peça dicas pela régua e veja o grifo passar na explicação final. A resposta é SOLDADO. Esta é só uma maquete; no jogo de verdade a conferência acontece na API.</p>
+
+  <div class="telas">
+    <div>
+    <div class="fone" id="jogo">
+      <div class="barra">
+        <div class="logo"><span>C</span><span>R</span><span class="g">Í</span><span>P</span><span>T</span><span>I</span><span>C</span><span>A</span></div>
+        <span class="seq">5 dias seguidos</span>
+      </div>
+
+      <div class="jogo" id="telaJogo">
+        <div class="meta"><span>Pista #042 · quinta-feira</span><span>nível médio</span></div>
+        <div class="pista" id="pista">
+          <span class="hl m" data-r="m">Estrela</span> <span class="hl i" data-r="i">e</span> <span class="hl m" data-r="m">cubo de jogo</span> <span class="hl l" data-r="l">formam</span> <span class="hl d" data-r="d">o militar</span> <span class="en">(7)</span>
+        </div>
+        <div class="tipo-dica" id="tipoDica"></div>
+
+        <div class="caixas" id="caixas" tabindex="0" aria-label="Caixas de resposta, digite as letras"></div>
+        <div class="aviso" id="aviso">Toque nas caixas e digite</div>
+        <input id="entrada" autocomplete="off" autocapitalize="characters" spellcheck="false" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px" aria-hidden="true">
+
+        <div class="acoes">
+          <button class="btn" id="apagar" aria-label="Apagar letra">⌫</button>
+          <button class="btn prim" id="decifrar">Decifrar</button>
+        </div>
+
+        <div class="regua">
+          <div class="t"><span>Dicas</span><span id="ajudas">nenhuma ajuda usada</span></div>
+          <div class="degraus">
+            <button class="degrau" data-step="1"><span class="n">1 · definição</span><br>Onde está a definição?</button>
+            <button class="degrau" data-step="2" disabled><span class="n">2 · truque</span><br>Qual é o truque?</button>
+            <button class="degrau" data-step="3" disabled><span class="n">3 · matéria-prima</span><br>Com o que eu trabalho?</button>
+          </div>
+          <div class="extras">
+            <button class="link" id="letra">Revelar uma letra</button>
+            <button class="link" id="revelar">Ver a resposta</button>
+          </div>
+        </div>
+        <nav class="nav-links"><a class="at" href="#jogo">Hoje</a><a href="#arquivo">Arquivo</a><a href="#">Estatísticas</a><a href="#">Como jogar</a></nav>
+      </div>
+
+      <div class="fim" id="telaFim">
+        <div class="clique" id="tituloFim">Deu clique!</div>
+        <div class="estrelas" id="estrelas"></div>
+        <div class="expl">
+          <div class="pista" id="pistaFim">
+            
+          </div>
+          <div class="chaves">
+            <span><i style="background:var(--def)"></i>definição</span>
+            <span><i style="background:var(--ind)"></i>indicador</span>
+            <span><i style="background:var(--mat)"></i>matéria-prima</span>
+            <span><i style="background:var(--lig)"></i>ligação</span>
+          </div>
+          <div><b>SOLDADO</b>: estrela = SOL, cubo de jogo = DADO. SOL + DADO = SOLDADO, um militar.</div>
+        </div>
+        <div class="stats">
+          <div><b>3.214</b><span>jogaram hoje</span></div>
+          <div><b>71%</b><span>resolveram sem revelar</span></div>
+          <div><b>2min10</b><span>tempo mediano</span></div>
+        </div>
+        <div class="dist dobra">
+          <div class="lbl">Estrelas de hoje</div>
+          <div class="barra-e top"><span>★★★</span><i style="width:34%"></i><em>34%</em></div>
+          <div class="barra-e"><span>★★</span><i style="width:22%"></i><em>22%</em></div>
+          <div class="barra-e"><span>★</span><i style="width:15%"></i><em>15%</em></div>
+          <div class="barra-e"><span>revelada</span><i style="width:29%"></i><em>29%</em></div>
+          <div class="errado">Palpite errado mais comum: <b>MILITAR</b> <span>(mostrar já ou só amanhã: decisão em aberto)</span></div>
+        </div>
+        <div class="acoes">
+          <button class="btn prim" id="compartilhar">Compartilhar</button>
+        </div>
+        <div class="aviso" id="avisoFim"></div>
+        <div class="nav-fone"><span>Volte amanhã para a pista #043</span><button class="link" id="denovo">reiniciar maquete</button></div>
+      </div>
+    </div>
+    <p class="legenda-tela">Tela do dia · jogável</p>
+    </div>
+
+    <div>
+    <div class="fone" id="arquivo">
+      <div class="barra">
+        <div class="logo"><span>C</span><span>R</span><span class="g">Í</span><span>P</span><span>T</span><span>I</span><span>C</span><span>A</span></div>
+        <span class="mini">Arquivo</span>
+      </div>
+      <div class="arq">
+        <h3>Dezembro de 2026</h3>
+        <div class="mini">Cada dia é uma caixa. Quanto mais estrelas, mais tinta.</div>
+        <div class="semana" id="calendario"></div>
+        <div class="escala">
+          <span class="dia"></span>não jogada
+          <span class="dia s0"></span>revelada
+          <span class="dia s1"></span>1★
+          <span class="dia s2"></span>2★
+          <span class="dia s3"></span>3★
+        </div>
+        <div class="mini" style="margin-top:8px">Pistas jogadas pelo arquivo mantêm as estrelas, mas não contam para a sequência.</div>
+        <div class="share">
+          <div class="lbl">Cartão de compartilhamento (sem a resposta)</div>
+          <b>CRÍPTICA · Pista #042</b> · Composição<br>
+          Resolvida com 1 ajuda · 2 palpites · 1min48<br>
+          ⭐⭐☆ · 5 dias seguidos<br>
+          <span style="color:var(--lapis)">criptica.com.br</span>
+        </div>
+      </div>
+    </div>
+    <p class="legenda-tela">Arquivo e compartilhamento</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- CORES -->
+<section class="bloco">
+<div class="wrap">
+  <p class="rotulo">Cores</p>
+  <h2>Papel, tinta e quatro <span class="hl tinta fixo">marca-textos</span></h2>
+  <p class="intro">A interface usa papel, tinta e grafite, com textura leve de papel e pauta de caderno atrás da pista. Os quatro marca-textos pertencem às peças da pista; o grifo lilás de tinta é o único decorativo.</p>
+  <div class="grade g5">
+    <div class="amostra"><div class="cor" style="background:#FBF8F3"></div><div class="txt"><b>Papel</b><code>#FBF8F3</code></div></div>
+    <div class="amostra"><div class="cor" style="background:#6A3D9E"></div><div class="txt"><b>Tinta</b><code>#6A3D9E</code></div></div>
+    <div class="amostra"><div class="cor" style="background:#1F1D24"></div><div class="txt"><b>Grafite</b><code>#1F1D24</code></div></div>
+    <div class="amostra"><div class="cor" style="background:#6B6773"></div><div class="txt"><b>Lápis</b><code>#6B6773</code></div></div>
+    <div class="amostra"><div class="cor" style="background:#E4E0EA"></div><div class="txt"><b>Linha</b><code>#E4E0EA</code></div></div>
+    <div class="amostra"><div class="cor" style="background:#E3D3F6"></div><div class="txt"><b>Grifo de tinta</b><code>#E3D3F6 · decoração</code></div></div>
+    <div class="amostra"><div class="cor" style="background:#FBC88E"></div><div class="txt"><b>Grifo do logo</b><code>#FBC88E · só na marca</code></div></div>
+  </div>
+  <div class="marcas">
+    <div class="marca"><div class="ex"><span class="hl d fixo">o militar</span></div><b>Definição</b><small>azul #CFE0FB, sempre com sublinhado também</small></div>
+    <div class="marca"><div class="ex"><span class="hl i fixo">bagunçado</span></div><b>Indicador</b><small>laranja #FDD9B5</small></div>
+    <div class="marca"><div class="ex"><span class="hl m fixo">cubo de jogo</span></div><b>Matéria-prima</b><small>verde #CFEED3</small></div>
+    <div class="marca"><div class="ex"><span class="hl l fixo">formam</span></div><b>Ligação</b><small>cinza #E9E9EC</small></div>
+  </div>
+  <div class="regra"><b>Regra das cores:</b> cada marca-texto pertence a uma peça da pista, e cada dica usa a cor da peça que revela: dica 1 azul (definição), dica 2 laranja (truque), dica 3 verde (matéria-prima). Fora disso, títulos, sequência e comemorações usam o grifo lilás de tinta. Acerto é tinta roxa; erro é um tremor nas caixas, sem vermelho.</div>
+</div>
+</section>
+
+<!-- TIPOGRAFIA -->
+<section class="bloco">
+<div class="wrap">
+  <p class="rotulo">Tipografia</p>
+  <h2><span class="hl tinta fixo">Letra de livro</span> para a pista, letra de app para o resto</h2>
+  <p class="intro">Ênfase vem do grifo, não do peso da letra. Nada de itálico pesado como voz da marca.</p>
+  <div class="tipos">
+    <div class="tipo"><div class="nome">Literata · a pista e os títulos</div><div class="grande serif">Uva seca e clima formam uma diversão (10)</div></div>
+    <div class="tipo"><div class="nome">Fira Sans · interface</div><div class="grande" style="font-size:22px">Onde está a definição?</div><div style="color:var(--lapis);margin-top:6px">Ação, ç, ã, é: todos os acentos, boa leitura no celular.</div></div>
+    <div class="tipo"><div class="nome">Fira Sans Bold · caixas de letras</div>
+      <div class="caixas" style="justify-content:flex-start;margin:4px 0 0"><span class="cx cheia">P</span><span class="cx cheia">A</span><span class="cx cheia">S</span><span class="cx dada">S</span><span class="cx">&nbsp;</span></div>
+      <div style="color:var(--lapis);margin-top:8px;font-size:14px">Tracejada e em tinta: letra revelada por dica.</div></div>
+  </div>
+</div>
+</section>
+
+<!-- LOGO -->
+<section class="bloco">
+<div class="wrap">
+  <p class="rotulo">Logo</p>
+  <h2>Caixas de letras, uma delas <span class="hl tinta fixo">grifada</span></h2>
+  <p class="intro">O grifo é um traço reto e levemente inclinado que cruza a caixa do Í de ponta a ponta, passando um pouco das bordas, como uma passada de marca-texto. O acento é a coisa mais "português" do jogo, e a regra mais famosa é que ele não conta. Se o nome mudar, a lógica continua: caixas e um grifo.</p>
+  <div class="logos">
+    <div class="lcard claro"><div class="logo grande"><span>C</span><span>R</span><span class="g">Í</span><span>P</span><span>T</span><span>I</span><span>C</span><span>A</span></div><small>Principal</small></div>
+    <div class="lcard roxo"><div class="logo grande inv"><span>C</span><span>R</span><span class="g">Í</span><span>P</span><span>T</span><span>I</span><span>C</span><span>A</span></div><small>Sobre tinta</small></div>
+    <div class="lcard claro dobra"><div class="icone"><span>Í</span></div><small>Ícone do app e favicon</small></div>
+  </div>
+</div>
+</section>
+
+<!-- VOZ -->
+<section class="bloco">
+<div class="wrap">
+  <p class="rotulo">Voz</p>
+  <h2>Bem-humorada, em você, <span class="hl tinta fixo">sem culpa</span></h2>
+  <p class="intro">Português do Brasil, trocadilho na medida, nenhuma gíria que envelheça em dois anos.</p>
+  <table>
+    <tr><th>Situação</th><th>Em vez de</th><th>Usar</th></tr>
+    <tr><td>Botão principal</td><td class="nao">Jogar</td><td class="sim">Decifrar</td></tr>
+    <tr><td>Acerto</td><td class="nao">Correto!</td><td class="sim">Deu clique!</td></tr>
+    <tr><td>Sequência</td><td class="nao">Streak: 5</td><td class="sim">5 dias seguidos</td></tr>
+    <tr><td>Revelar</td><td class="nao">Desistir</td><td class="sim">Ver a resposta</td></tr>
+    <tr><td>Arquivo vazio</td><td class="nao">Nenhum item</td><td class="sim">Nada grifado ainda</td></tr>
+  </table>
+</div>
+</section>
+
+<!-- NÃO -->
+<section class="bloco">
+<div class="wrap">
+  <p class="rotulo">Distância da referência</p>
+  <h2>O que fica <span class="hl tinta fixo">de fora</span></h2>
+  <p class="intro">Do Minute Cryptic, aproveitamos o espírito: leveza, uma pista em destaque, humor. A forma é outra.</p>
+  <div class="lista-nao">
+    <div><b>Fundo azul-claro</b>Aqui o fundo é papel off-white.</div>
+    <div><b>Borda preta grossa com sombra dura</b>Aqui, linha fina e no máximo sombra suave.</div>
+    <div><b>Botão pílula rosa</b>Aqui, botão retangular arredondado em tinta roxa.</div>
+    <div><b>Itálico preto pesado</b>Aqui, a ênfase é o grifo; a pista é serifada.</div>
+    <div><b>Grifo amarelo e rosa</b>Aqui, o grifo decorativo é lilás e as cores de marca-texto têm significado.</div>
+    <div><b>Barra de navegação flutuante</b>Aqui, links simples de texto no pé da tela.</div>
+  </div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">CRÍPTICA é nome provisório. Fontes: Literata e Fira Sans (Google Fonts, licença livre). Proposta v2, dezembro de 2026.</div></footer>
+
+<script>
+(function(){
+  // ---- tema ----
+  var root=document.documentElement, bt=document.getElementById('tema');
+  function escuro(){return root.getAttribute('data-theme')==='dark'}
+  function rot(){bt.textContent=escuro()?'Modo claro':'Modo escuro'}
+  try{var s=localStorage.getItem('tema');if(s)root.setAttribute('data-theme',s)}catch(e){}
+  rot();
+  bt.onclick=function(){var n=escuro()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('tema',n)}catch(e){}rot()};
+
+  // ---- jogo ----
+  var RESP='SOLDADO', N=RESP.length;
+  var caixasEl=document.getElementById('caixas'), entrada=document.getElementById('entrada'), aviso=document.getElementById('aviso');
+  var letras, dadas, passo, nLetras, acabou, palpites;
+  var pista=document.getElementById('pista');
+  function q(r){return pista.querySelectorAll('[data-r="'+r+'"]')}
+
+  function iniciar(){
+    letras=new Array(N).fill(''); dadas={}; passo=0; nLetras=0; acabou=false; palpites=0;
+    pista.querySelectorAll('.hl').forEach(function(e){e.classList.remove('on')});
+    document.getElementById('tipoDica').innerHTML='';
+    document.querySelectorAll('#jogo .degrau').forEach(function(b,i){b.classList.remove('feito');b.disabled=i>0});
+    document.getElementById('letra').disabled=false;
+    document.getElementById('telaJogo').style.display='';
+    document.getElementById('telaFim').classList.remove('on');
+    aviso.textContent='Toque nas caixas e digite';
+    desenhar(); ajudas();
+  }
+  function prox(){for(var i=0;i<N;i++)if(!letras[i])return i;return -1}
+  function desenhar(){
+    caixasEl.innerHTML='';
+    var p=prox();
+    for(var i=0;i<N;i++){
+      var c=document.createElement('span');
+      c.className='cx'+(letras[i]?' cheia':'')+(dadas[i]?' dada':'')+(i===p&&!acabou?' atual':'');
+      c.textContent=letras[i]||' ';
+      caixasEl.appendChild(c);
+    }
+  }
+  function nAjudas(){return passo+nLetras}
+  function ajudas(){var a=nAjudas();document.getElementById('ajudas').textContent=a===0?'nenhuma ajuda usada':a===1?'1 ajuda':a+' ajudas'}
+  function digitar(ch){
+    if(acabou)return;
+    ch=ch.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+    if(!/^[A-Z]$/.test(ch))return;
+    var p=prox(); if(p<0)return;
+    letras[p]=ch; aviso.textContent=' '; desenhar();
+  }
+  function apagar(){
+    if(acabou)return;
+    for(var i=N-1;i>=0;i--){if(letras[i]&&!dadas[i]){letras[i]='';break}}
+    desenhar();
+  }
+  function treme(msg){aviso.textContent=msg;caixasEl.classList.remove('treme');void caixasEl.offsetWidth;caixasEl.classList.add('treme')}
+  function decifrar(){
+    if(acabou)return;
+    if(prox()>=0){treme('Faltam letras: a resposta tem '+N);return}
+    palpites++;
+    if(letras.join('')===RESP){fim(false)}else{treme('Ainda não. Tente outra leitura.')}
+  }
+  function fim(revelou){
+    acabou=true;
+    for(var i=0;i<N;i++)letras[i]=RESP[i];
+    desenhar();
+    var cxs=caixasEl.children;
+    for(var j=0;j<N;j++){(function(k){setTimeout(function(){cxs[k].classList.add('ok')},k*90)})(j)}
+    setTimeout(function(){mostrarFim(revelou)}, revelou?300:N*90+500);
+  }
+  function mostrarFim(revelou){
+    document.getElementById('telaJogo').style.display='none';
+    var f=document.getElementById('telaFim'); f.classList.add('on');
+    var a=nAjudas(), est=revelou?0:a===0?3:a===1?2:1;
+    var tf=document.getElementById('tituloFim');tf.innerHTML=revelou?'Essa era SOLDADO':'<span class="hl tinta">Deu clique!</span>';setTimeout(function(){var g=tf.querySelector('.hl');if(g)g.classList.add('on')},120);
+    var e='';for(var i=0;i<3;i++)e+=i<est?'★':'<span class="v">★</span>';
+    document.getElementById('estrelas').innerHTML=e+' <span style="font-size:13px;color:var(--lapis);letter-spacing:0">'+(revelou?'resposta revelada':a===0?'sem ajudas':a===1?'com 1 ajuda':'com '+a+' ajudas')+'</span>';
+    var pf=document.getElementById('pistaFim');
+    pf.innerHTML='<span class="hl m" data-o="3">Estrela</span> <span class="hl i" data-o="2">e</span> <span class="hl m" data-o="3">cubo de jogo</span> <span class="hl l" data-o="4">formam</span> <span class="hl d" data-o="1">o militar</span> <span class="en">(7)</span>';
+    [1,2,3,4].forEach(function(o){setTimeout(function(){pf.querySelectorAll('[data-o="'+o+'"]').forEach(function(x){x.classList.add('on')})},250+o*480)});
+    window._est=est; window._aj=a; window._rev=revelou;
+    document.getElementById('avisoFim').textContent=' ';
+  }
+  // dicas
+  document.querySelectorAll('#jogo .degrau').forEach(function(b){
+    b.onclick=function(){
+      var s=+b.dataset.step; if(acabou||s!==passo+1)return;
+      passo=s; b.classList.add('feito');
+      var nx=document.querySelector('#jogo .degrau[data-step="'+(s+1)+'"]'); if(nx)nx.disabled=false;
+      var td=document.getElementById('tipoDica');
+      if(s===1){q('d').forEach(function(x){x.classList.add('on')});td.innerHTML='A <span class="hl d fixo">definição</span> está grifada e sublinhada.'}
+      if(s===2){q('i').forEach(function(x){x.classList.add('on')});td.innerHTML='Tipo: <span class="hl i fixo"><b>Composição</b></span>. A resposta é feita de partes em sequência.'}
+      if(s===3){q('m').forEach(function(x){x.classList.add('on')});td.innerHTML='estrela → <span class="hl m fixo"><b>SOL</b></span> · cubo de jogo → <span class="hl m fixo"><b>DADO</b></span>'}
+      ajudas();
+    };
+  });
+  document.getElementById('letra').onclick=function(){
+    if(acabou)return;
+    for(var i=0;i<N;i++){if(!dadas[i]){
+      // tira letras digitadas a partir dessa posição para não embaralhar
+      dadas[i]=true; letras[i]=RESP[i]; nLetras++; ajudas(); desenhar();
+      if(Object.keys(dadas).length===N){this.disabled=true}
+      return;
+    }}
+  };
+  document.getElementById('revelar').onclick=function(){if(!acabou)fim(true)};
+  document.getElementById('decifrar').onclick=decifrar;
+  document.getElementById('apagar').onclick=apagar;
+  document.getElementById('denovo').onclick=iniciar;
+  document.getElementById('compartilhar').onclick=function(){
+    var est=window._est||0, a=window._aj||0;
+    var p=palpites, t='CRÍPTICA · Pista #042 · Composição\n'+(window._rev?'Resposta revelada':'Resolvida '+(a===0?'sem ajudas':a===1?'com 1 ajuda':'com '+a+' ajudas')+' · '+p+(p===1?' palpite':' palpites'))+'\n'+'⭐'.repeat(est)+'☆'.repeat(3-est)+'\ncriptica.com.br';
+    var av=document.getElementById('avisoFim');
+    try{navigator.clipboard.writeText(t).then(function(){av.textContent='Copiado, sem a resposta.'},function(){av.textContent=t})}catch(e){av.textContent=t}
+  };
+  // teclado
+  caixasEl.onclick=function(){entrada.focus({preventScroll:true})};
+  entrada.addEventListener('input',function(){var v=entrada.value;entrada.value='';for(var i=0;i<v.length;i++)digitar(v[i])});
+  document.addEventListener('keydown',function(e){
+    if(window._ativo==='play'||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(document.activeElement===entrada&&e.key.length===1)return;
+    var tag=(document.activeElement||{}).tagName;
+    if(e.key==='Backspace'){apagar();e.preventDefault()}
+    else if(e.key==='Enter'){if(tag!=='BUTTON'){decifrar();e.preventDefault()}}
+    else if(e.key.length===1&&/[a-zA-ZÀ-ÿ]/.test(e.key)){digitar(e.key)}
+  });
+  iniciar();
+
+  // ---- calendário ----
+  var cal=document.getElementById('calendario');
+  ['S','T','Q','Q','S','S','D'].forEach(function(d){var x=document.createElement('span');x.className='dn';x.textContent=d;cal.appendChild(x)});
+  // 1/12/2026 é terça: um vazio antes
+  var notas={1:3,2:2,4:0,5:1,6:2,7:3,8:3,9:2};
+  cal.appendChild(Object.assign(document.createElement('span'),{className:'dia vazio'}));
+  for(var d=1;d<=31;d++){
+    var c=document.createElement('span');
+    var cls='dia';
+    if(d in notas)cls+=' s'+notas[d];
+    if(d===10)cls+=' hoje';
+    if(d>10)cls+=' fut';
+    c.className=cls;c.textContent=d;cal.appendChild(c);
+  }
+})();
+
+// ---- tela de jogo (aba de play) ----
+(function(){
+  var RESP='SOLDADO', N=RESP.length, tela=document.getElementById('playTela');
+  var cx=document.getElementById('pCaixas'), pista=document.getElementById('pPista'), dica=document.getElementById('pDica');
+  var painel=document.getElementById('pPainel');
+  var L, dadas, passo, nL, fimJogo, palp, cursor;
+  function aj(){return passo+nL}
+  function est(){var a=aj();return a===0?3:a===1?2:1}
+  function iniciar(){
+    L=new Array(N).fill('');dadas={};passo=0;nL=0;fimJogo=false;palp=0;cursor=0;
+    pista.querySelectorAll('.hl').forEach(function(e){e.classList.remove('on')});
+    painel.querySelectorAll('.degrau').forEach(function(b,i){b.classList.remove('feito');b.disabled=i>0});
+    document.getElementById('pFim').classList.remove('on');
+    dica.innerHTML='&nbsp;';painel.classList.remove('on');
+    desenhar();medidor();chips();
+  }
+  function proxLivre(from){for(var i=from;i<N;i++)if(!dadas[i])return i;return -1}
+  function desenhar(){
+    cx.innerHTML='';
+    for(var i=0;i<N;i++){
+      var c=document.createElement('span');
+      c.className='cx'+(L[i]?' cheia':'')+(dadas[i]?' dada':'')+(i===cursor&&!fimJogo?' atual':'');
+      c.textContent=L[i]||' ';
+      (function(k){c.onclick=function(){if(!dadas[k]){cursor=k;desenhar()}}})(i);
+      cx.appendChild(c);
+    }
+  }
+  function medidor(){
+    var e=est(),h='';for(var i=0;i<3;i++)h+=i<e?'★':'<span class="v">★</span>';
+    document.getElementById('pEst').innerHTML=h;
+    document.getElementById('pEstTxt').textContent=(e===1?'1 estrela':e+' estrelas')+' se acertar agora';
+  }
+  function chips(){var c=document.querySelectorAll('#pDicasBtn .chips i');c.forEach(function(x,i){x.classList.toggle('on',i<passo)})}
+  function digitar(ch){
+    if(fimJogo)return;
+    ch=ch.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+    if(!/^[A-Z]$/.test(ch))return;
+    if(cursor<0||cursor>=N)return;
+    if(dadas[cursor]){cursor=proxLivre(cursor);if(cursor<0)return}
+    L[cursor]=ch;var p=proxLivre(cursor+1);cursor=p<0?N:p;
+    dica.innerHTML='&nbsp;';desenhar();
+  }
+  function apagar(){
+    if(fimJogo)return;
+    var i=Math.min(cursor,N)-1;
+    if(cursor<N&&L[cursor]&&!dadas[cursor]){L[cursor]='';desenhar();return}
+    while(i>=0&&dadas[i])i--;
+    if(i>=0){L[i]='';cursor=i}
+    desenhar();
+  }
+  function treme(m){dica.textContent=m;cx.classList.remove('treme');void cx.offsetWidth;cx.classList.add('treme')}
+  function decifrar(){
+    if(fimJogo)return;
+    if(L.indexOf('')>=0){treme('Faltam letras: a resposta tem '+N);return}
+    palp++;
+    if(L.join('')===RESP)acabar(false);else treme('Ainda não. Tente outra leitura.');
+  }
+  function acabar(rev){
+    fimJogo=true;painel.classList.remove('on');
+    for(var i=0;i<N;i++)L[i]=RESP[i];cursor=-1;desenhar();
+    var cs=cx.children;for(var j=0;j<N;j++){(function(k){setTimeout(function(){cs[k].classList.add('ok')},k*90)})(j)}
+    setTimeout(function(){mostrar(rev)},rev?300:N*90+500);
+  }
+  function mostrar(rev){
+    document.getElementById('pFim').classList.add('on');
+    var a=aj(),e=rev?0:est();
+    var t=document.getElementById('pTitulo');
+    t.innerHTML=rev?'Essa era SOLDADO':'<span class="hl tinta">Deu clique!</span>';
+    setTimeout(function(){var g=t.querySelector('.hl');if(g)g.classList.add('on')},120);
+    var h='';for(var i=0;i<3;i++)h+=i<e?'★':'<span class="v">★</span>';
+    document.getElementById('pEstrelas').innerHTML=h+' <span style="font-size:13px;color:var(--lapis);letter-spacing:0">'+(rev?'resposta revelada':a===0?'sem ajudas':a===1?'com 1 ajuda':'com '+a+' ajudas')+'</span>';
+    var pf=document.getElementById('pPistaFim');
+    pf.innerHTML='<span class="hl m" data-o="3">Estrela</span> <span class="hl i" data-o="2">e</span> <span class="hl m" data-o="3">cubo de jogo</span> <span class="hl l" data-o="4">formam</span> <span class="hl d" data-o="1">o militar</span> <span class="en">(7)</span>';
+    [1,2,3,4].forEach(function(o){setTimeout(function(){pf.querySelectorAll('[data-o="'+o+'"]').forEach(function(x){x.classList.add('on')})},250+o*480)});
+    document.getElementById('pCompartilhar').onclick=function(){
+      var txt='CRÍPTICA · Pista #042 · Composição\n'+(rev?'Resposta revelada':'Resolvida '+(a===0?'sem ajudas':a===1?'com 1 ajuda':'com '+a+' ajudas')+' · '+palp+(palp===1?' palpite':' palpites'))+'\n'+'⭐'.repeat(e)+'☆'.repeat(3-e)+'\ncriptica.com.br';
+      var av=document.getElementById('pAviso');
+      try{navigator.clipboard.writeText(txt).then(function(){av.textContent='Copiado, sem a resposta.'},function(){av.textContent=txt})}catch(x){av.textContent=txt}
+    };
+  }
+  // dicas
+  document.getElementById('pDicasBtn').onclick=function(ev){ev.stopPropagation();if(!fimJogo)painel.classList.toggle('on')};
+  painel.onclick=function(ev){ev.stopPropagation()};
+  tela.addEventListener('click',function(){painel.classList.remove('on')});
+  painel.querySelectorAll('.degrau').forEach(function(b){
+    b.onclick=function(){
+      var s=+b.dataset.step;if(fimJogo||s!==passo+1)return;
+      passo=s;b.classList.add('feito');
+      var nx=painel.querySelector('.degrau[data-step="'+(s+1)+'"]');if(nx)nx.disabled=false;
+      var q=function(r){return pista.querySelectorAll('[data-r="'+r+'"]')};
+      if(s===1){q('d').forEach(function(x){x.classList.add('on')});dica.innerHTML='A <span class="hl d fixo">definição</span> está grifada e sublinhada.'}
+      if(s===2){q('i').forEach(function(x){x.classList.add('on')});dica.innerHTML='Tipo: <span class="hl i fixo"><b>Composição</b></span>. Partes em sequência.'}
+      if(s===3){q('m').forEach(function(x){x.classList.add('on')});dica.innerHTML='estrela → <span class="hl m fixo"><b>SOL</b></span> · cubo de jogo → <span class="hl m fixo"><b>DADO</b></span>'}
+      medidor();chips();painel.classList.remove('on');
+    };
+  });
+  document.getElementById('pLetra').onclick=function(){
+    if(fimJogo)return;
+    for(var i=0;i<N;i++){if(!dadas[i]){dadas[i]=true;L[i]=RESP[i];nL++;if(cursor===i){var p=proxLivre(i+1);cursor=p<0?N:p}medidor();desenhar();painel.classList.remove('on');return}}
+  };
+  document.getElementById('pRevelar').onclick=function(){if(!fimJogo)acabar(true)};
+  document.getElementById('pDecifrar').onclick=decifrar;
+  document.getElementById('pReiniciar').onclick=iniciar;
+  // teclado na tela
+  var tk=document.getElementById('pTeclado');
+  ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM⌫'].forEach(function(lin){
+    var d=document.createElement('div');d.className='lin';
+    lin.split('').forEach(function(k){
+      var b=document.createElement('button');b.className='tecla'+(k==='⌫'?' larga':'');b.textContent=k;
+      b.setAttribute('aria-label',k==='⌫'?'Apagar':k);
+      b.onclick=function(){k==='⌫'?apagar():digitar(k)};d.appendChild(b);
+    });
+    tk.appendChild(d);
+  });
+  // teclado físico: vale para a tela clicada por último
+  document.getElementById('jogo').addEventListener('pointerdown',function(){window._ativo='fone'});
+  tela.addEventListener('pointerdown',function(){window._ativo='play'});
+  document.addEventListener('keydown',function(e){
+    if(window._ativo!=='play'||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Backspace'){apagar();e.preventDefault()}
+    else if(e.key==='Enter'){decifrar();e.preventDefault()}
+    else if(e.key==='ArrowLeft'){if(cursor>0){cursor--;desenhar()}}
+    else if(e.key==='ArrowRight'){if(cursor<N-1){cursor++;desenhar()}}
+    else if(e.key.length===1&&/[a-zA-ZÀ-ÿ]/.test(e.key))digitar(e.key);
+  });
+  iniciar();
+})();
+</script>
+</body>
+</html>

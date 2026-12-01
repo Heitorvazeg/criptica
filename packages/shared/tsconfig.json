@@ -1,0 +1,4 @@
+{
+  "extends": "@criptica/config/tsconfig/library.json",
+  "include": ["src"]
+}

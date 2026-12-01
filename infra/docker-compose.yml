@@ -1,0 +1,22 @@
+# Postgres local para desenvolvimento: pnpm db:up
+name: criptica
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: criptica
+      POSTGRES_PASSWORD: criptica
+      POSTGRES_DB: criptica
+    ports:
+      - '${CRIPTICA_DB_PORT:-5434}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U criptica']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

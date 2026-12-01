@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+
+/* Tokens da identidade visual (docs/identidade-visual.html) */
+@theme {
+  --color-papel: #fbf8f3;
+  --color-cartao: #ffffff;
+  --color-tinta: #6a3d9e;
+  --color-tinta-forte: #4e2a7a;
+  --color-tinta-suave: #efe8f7;
+  --color-grafite: #1f1d24;
+  --color-lapis: #6b6773;
+  --color-linha: #e4e0ea;
+  --color-pauta: #e9e2d6;
+  /* Marca-textos: cada um pertence a uma peça da pista */
+  --color-def: #cfe0fb;
+  --color-def-sub: #3b6fd1;
+  --color-ind: #fdd9b5;
+  --color-mat: #cfeed3;
+  --color-lig: #e9e9ec;
+  /* Grifo decorativo e grifo do logo */
+  --color-grifo: #e3d3f6;
+  --color-marca: #fbc88e;
+
+  --font-sans: var(--font-fira), system-ui, sans-serif;
+  --font-serif: var(--font-literata), Georgia, serif;
+}
+
+html {
+  background: var(--color-papel);
+  color: var(--color-grafite);
+}
+
+/* Textura leve de papel */
+body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@layer components {
+/* ---------- grifo (assinatura da marca) ---------- */
+.grifo {
+  --c: var(--color-grifo);
+  background-image: linear-gradient(
+    100deg,
+    transparent 0 0.6%,
+    var(--c) 1.6% 97.4%,
+    transparent 99%
+  );
+  background-repeat: no-repeat;
+  background-position: 0 62%;
+  background-size: 0% 80%;
+  border-radius: 0.25em 0.45em 0.3em 0.5em;
+  padding: 0 0.12em;
+  margin: 0 -0.04em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.55s cubic-bezier(0.6, 0.1, 0.3, 1);
+}
+.grifo[data-on='true'] {
+  background-size: 100% 80%;
+}
+.grifo[data-role='definition'] {
+  --c: var(--color-def);
+}
+.grifo[data-role='definition'][data-on='true'] {
+  text-decoration: underline 2px var(--color-def-sub);
+  text-underline-offset: 4px;
+}
+.grifo[data-role='indicator'] {
+  --c: var(--color-ind);
+}
+.grifo[data-role='fodder'] {
+  --c: var(--color-mat);
+}
+.grifo[data-role='link'] {
+  --c: var(--color-lig);
+}
+
+/* Pauta de caderno atrás da pista */
+.pautado {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.5em - 1px),
+    var(--color-pauta) calc(1.5em - 1px) 1.5em
+  );
+  line-height: 1.5;
+}
+
+/* Caixa de letra: logo, resposta, calendário */
+.caixa {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--color-linha);
+  border-radius: 6px;
+  background: var(--color-cartao);
+  font-weight: 700;
+}
+.caixa-grifada {
+  position: relative;
+  isolation: isolate;
+}
+.caixa-grifada::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -12%;
+  right: -12%;
+  top: 41%;
+  height: 36%;
+  background: var(--color-marca);
+  border-radius: 2px 5px 3px 6px;
+  transform: rotate(-5deg);
+}
+}
+
+@keyframes treme {
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+.treme {
+  animation: treme 0.35s;
+}
+
+@keyframes vira {
+  0% {
+    transform: rotateX(0);
+  }
+  50% {
+    transform: rotateX(90deg);
+  }
+  51%,
+  100% {
+    background: var(--color-tinta);
+    color: #fff;
+    border-color: var(--color-tinta);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+.virada {
+  animation: vira 0.5s ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

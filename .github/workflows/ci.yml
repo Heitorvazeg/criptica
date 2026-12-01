@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: criptica
+          POSTGRES_PASSWORD: criptica
+          POSTGRES_DB: criptica
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U criptica" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://criptica:criptica@localhost:5432/criptica?schema=public
+      ADMIN_API_KEY: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp .env.example .env
+      # Só o que mudou roda (cache do Turborepo)
+      - run: pnpm turbo lint typecheck test build
+      - name: Banco e teste "a resposta não vaza"
+        run: |
+          pnpm --filter @criptica/db exec prisma migrate deploy
+          pnpm db:seed
+          pnpm --filter @criptica/api test:e2e

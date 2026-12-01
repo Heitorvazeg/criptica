@@ -1,6 +1,7 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { Observable, tap } from 'rxjs';
+import type { UsuarioAutenticado } from '../../auth/interfaces/usuario-autenticado';
 import { logger } from '../logger/winston.config';
 
 /**
@@ -12,7 +13,7 @@ export class LoggingInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     if (context.getType() !== 'http') return next.handle();
     const http = context.switchToHttp();
-    const req = http.getRequest<Request & { user?: { id: string } }>();
+    const req = http.getRequest<Request & { user?: UsuarioAutenticado }>();
     const inicio = Date.now();
     const base = () => ({
       method: req.method,

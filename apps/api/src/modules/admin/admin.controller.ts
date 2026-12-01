@@ -3,10 +3,10 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { pistaEntradaSchema, type PistaEntrada } from '@criptica/shared';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { AdminService } from './admin.service';
-import { ApiKeyGuard } from '../../auth/guards/api-key.guard';
+import { AdminGuard } from '../../auth/guards/admin.guard';
 
 @Controller('admin/clues')
-@UseGuards(ApiKeyGuard)
+@UseGuards(AdminGuard)
 @SkipThrottle()
 export class AdminController {
   constructor(private readonly admin: AdminService) {}

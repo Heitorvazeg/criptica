@@ -4,8 +4,9 @@ import { Icone } from '@/components/Logo';
 import { Rodape } from '@/components/Rodape';
 import { pistaDeHoje } from '@/lib/api-servidor';
 
-// Renderizada sem dados do jogador: pode ficar 60 s em cache na CDN
-export const revalidate = 60;
+// Renderiza a cada requisição (nada pré-renderizado no build, quando a API ainda não existe).
+// Não leva dados do jogador; a busca da pista fica 60 s no cache de dados (api-servidor.ts).
+export const dynamic = 'force-dynamic';
 
 export default async function Inicio() {
   const pista = await pistaDeHoje();

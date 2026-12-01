@@ -7,7 +7,7 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { configurarApp } from '../src/configurar-app';
+import { configurarApp } from '../src/core/configurar-app';
 
 describe('A resposta não vaza', () => {
   let app: INestApplication;
@@ -61,7 +61,10 @@ describe('A resposta não vaza', () => {
       .post(`/v1/plays/${inicio.body.playId}/guess`)
       .set('X-Player-Id', outro)
       .send({ guess: 'X' })
-      .expect(422);
+      .expect(422)
+      .expect((res) =>
+        expect(res.body).toMatchObject({ code: 'TAMANHO_ERRADO', tamanho: inicio.body.length }),
+      );
     await request(app.getHttpServer()).delete('/v1/players/me').set('X-Player-Id', outro);
   });
 });

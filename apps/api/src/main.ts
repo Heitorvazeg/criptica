@@ -1,22 +1,20 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { configurarApp } from './configurar-app';
+import { logger } from './common/logger/winston.config';
+import { lerSegredo } from './core/config/segredos';
+import { configurarApp } from './core/configurar-app';
+import { configurarSwagger } from './core/swagger';
 
 async function bootstrap() {
+  // Em produção, a chave do admin também precisa ser forte (o JWT_SECRET é conferido no AuthModule)
+  if (process.env.NODE_ENV === 'production') lerSegredo('ADMIN_API_KEY', process.env.ADMIN_API_KEY);
   const app = await NestFactory.create(AppModule);
   configurarApp(app);
-
-  const docs = new DocumentBuilder()
-    .setTitle('CRÍPTICA API')
-    .setDescription('Pista do dia, partidas, dicas e estatísticas')
-    .setVersion('0.1')
-    .addApiKey({ type: 'apiKey', name: 'X-Player-Id', in: 'header' }, 'player')
-    .build();
-  SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, docs));
-
+  configurarSwagger(app);
   app.enableShutdownHooks();
-  await app.listen(Number(process.env.API_PORT ?? 4000));
+  const porta = Number(process.env.API_PORT ?? 4000);
+  await app.listen(porta, '0.0.0.0');
+  logger.info('api_no_ar', { porta, ambiente: process.env.NODE_ENV ?? 'development' });
 }
 void bootstrap();

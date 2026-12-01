@@ -10,3 +10,6 @@ coverage
 playwright-report
 test-results
 .DS_Store
+
+# modo manutenção ligado localmente
+infra/caddy/manutencao/ATIVA

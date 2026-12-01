@@ -25,25 +25,25 @@ enum PlayOutcome {
 
 /// Uma pista.
 model Clue {
-  id          Int         @id @default(autoincrement())
-  number      Int         @unique
-  publishDate DateTime?   @unique @map("publish_date") @db.Date
+  id          Int        @id @default(autoincrement())
+  number      Int        @unique
+  publishDate DateTime?  @unique @map("publish_date") @db.Date
   text        String
   enumeration String
   answer      String
   /// Gravada pela API com normalizar() do pacote shared, nunca à mão.
-  answerNorm  String      @map("answer_norm")
+  answerNorm  String     @map("answer_norm")
   types       String[]
   /// 1 a 3 (calendário de dificuldade do guia).
-  difficulty  Int         @db.SmallInt
+  difficulty  Int        @db.SmallInt
   /// Marcações: [{ role, span, becomes? }]
-  annotations Json        @default("[]")
+  annotations Json       @default("[]")
   /// Textos das dicas 2 e 3: { trick, fodder }
-  hints       Json        @default("{}")
+  hints       Json       @default("{}")
   explanation String
-  status      ClueStatus  @default(draft)
+  status      ClueStatus @default(draft)
   author      String
-  createdAt   DateTime    @default(now()) @map("created_at")
+  createdAt   DateTime   @default(now()) @map("created_at")
 
   plays      Play[]
   dailyStats ClueDailyStats?
@@ -57,12 +57,55 @@ model Player {
   id         String   @id @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at")
   lastSeenAt DateTime @default(now()) @map("last_seen_at")
-  /// Nulo até existirem contas (fase 3).
-  userId     String?  @map("user_id") @db.Uuid
+  /// Conta dona deste jogador (nulo = anônimo). Uma conta tem um jogador só.
+  userId     String?  @unique @map("user_id") @db.Uuid
 
+  user  User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
   plays Play[]
 
   @@map("players")
+}
+
+enum Role {
+  player
+  admin
+}
+
+/// Uma conta (e-mail e senha). Jogar não exige conta.
+model User {
+  id                String    @id @default(uuid()) @db.Uuid
+  name              String
+  /// Sempre em minúsculas (normalizado pelo schema do pacote shared).
+  email             String    @unique
+  passwordHash      String    @map("password_hash")
+  role              Role      @default(player)
+  active            Boolean   @default(true)
+  /// Sobe quando a senha muda: invalida tokens e sessões antigas.
+  credentialVersion Int       @default(1) @map("credential_version")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  lastLoginAt       DateTime? @map("last_login_at")
+
+  player   Player?
+  sessions Session[]
+
+  @@map("users")
+}
+
+/// Sessão de login (refresh token). O banco guarda só o SHA-256 do token.
+model Session {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tokenHash         String    @unique @map("token_hash")
+  credentialVersion Int       @map("credential_version")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  lastUsedAt        DateTime  @default(now()) @map("last_used_at")
+  expiresAt         DateTime  @map("expires_at")
+  revokedAt         DateTime? @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
 }
 
 /// Uma partida de um jogador numa pista.

@@ -239,7 +239,7 @@ Na revisão, cada revisor anota se resolveu, quantas ajudas usou e o tempo. Se n
 
 ## 8. Banco inicial de pistas
 
-As 20 pistas para testar o formato. Estão completas, com marcações e dicas, em `packages/db/prisma/pistas-guia.ts` e entram no banco com `pnpm db:seed`.
+As 20 pistas para testar o formato. A carga inicial do banco usa outra lista, com 60 pistas: `packages/db/prisma/seed/pistas-iniciais.md`, que entra no banco com `pnpm db:seed`.
 
 | Pista                                                 | Resposta   | Tipo               | Nível | Explicação                          |
 | ----------------------------------------------------- | ---------- | ------------------ | ----- | ----------------------------------- |

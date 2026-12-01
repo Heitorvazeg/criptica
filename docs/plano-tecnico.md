@@ -57,7 +57,7 @@ criptica/                     (nome provisório)
 | Validação    | Zod no `shared`, usado no front e num pipe do Nest                         | Uma regra só para os dois lados                                                                    |
 | Testes       | Vitest no `shared`, Jest + Supertest na API, Playwright no fluxo principal | Cobrir normalização, dicas e o jogo de ponta a ponta                                               |
 
-Convenções: commits no padrão Conventional Commits, `main` protegida, um PR por funcionalidade. O seed do `packages/db` carrega as 20 pistas do banco inicial do guia (seção 8) para todo mundo desenvolver com dados reais. Só a pista SOLDADO tem marcações e textos de dica completos no guia; as outras 19 precisam ganhar `annotations` e `hints` antes de entrar no seed.
+Convenções: commits no padrão Conventional Commits, `main` protegida, um PR por funcionalidade. O seed do `packages/db` lê `prisma/seed/pistas-iniciais.md` (60 pistas com marcações e explicações) e distribui 30 nos dias anteriores e 30 de hoje em diante, seguindo o calendário de dificuldade. Também cria uma conta admin e uma de jogador.
 
 ## Modelo de dados no Postgres
 
@@ -200,7 +200,7 @@ A recomendação para o MVP é usar plataformas gerenciadas e não administrar s
 
 | Ambiente | Onde                                          | Banco                                                          | Deploy          |
 | -------- | --------------------------------------------- | -------------------------------------------------------------- | --------------- |
-| Local    | `turbo dev`                                   | Postgres no `infra/docker-compose.yml`, com seed das 20 pistas | —               |
+| Local    | `turbo dev`                                   | Postgres no `infra/docker-compose.yml`, com seed das 60 pistas | —               |
 | Staging  | Preview da Vercel + serviço de staging da API | Banco próprio, cópia sem dados de jogadores                    | A cada PR       |
 | Produção | Vercel + Railway/Render                       | Postgres gerenciado com backup diário                          | Merge na `main` |
 

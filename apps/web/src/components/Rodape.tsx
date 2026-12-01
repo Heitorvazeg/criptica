@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LinkConta } from './LinkConta';
 
 const LINKS = [
   { href: '/', rotulo: 'Hoje' },
@@ -25,6 +26,7 @@ export function Rodape({ ativo }: { ativo?: string }) {
       <Link href="/privacidade" className="text-lapis hover:text-grafite">
         Privacidade
       </Link>
+      <LinkConta ativo={ativo === '/conta'} />
     </nav>
   );
 }

@@ -32,3 +32,13 @@ export function esquecerJogador(): void {
   }
   document.cookie = `${CHAVE}=; path=/; max-age=0`;
 }
+
+/** Depois do login: o aparelho passa a usar o jogador da conta (histórico em qualquer aparelho). */
+export function definirJogadorId(id: string): void {
+  try {
+    localStorage.setItem(CHAVE, id);
+  } catch {
+    // segue só com o cookie
+  }
+  document.cookie = `${CHAVE}=${id}; path=/; max-age=31536000; samesite=lax`;
+}

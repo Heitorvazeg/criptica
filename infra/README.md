@@ -1,36 +1,79 @@
 # Infra
 
-## Local
+```text
+infra/
+├─ docker-compose.yml       pilha completa: postgres → migrate → api → web → caddy
+├─ docker-compose.dev.yml   só o Postgres, para `pnpm dev` (projeto e volume separados)
+├─ .env.example             modelo do infra/.env (segredos da pilha)
+├─ docker/
+│  ├─ api.Dockerfile        alvos `api` (servidor) e `migrate` (migrations + seed, roda e sai)
+│  └─ web.Dockerfile        Next em modo standalone
+├─ caddy/
+│  ├─ Caddyfile             proxy reverso, HTTPS automático, bloqueio do admin, manutenção
+│  └─ manutencao/           página "Estamos em reparo" e fontes (servidas pelo próprio Caddy)
+└─ scripts/
+   ├─ gerar-segredos.sh     cria infra/.env com segredos aleatórios
+   ├─ manutencao.sh         liga/desliga a manutenção
+   └─ smoke.sh              testa a pilha pelo Caddy (usado no CI)
+```
+
+## Desenvolvimento (`pnpm dev`)
 
 ```bash
-pnpm db:up        # Postgres 16 em localhost:5434 (porta muda com CRIPTICA_DB_PORT) (docker-compose.yml)
+pnpm db:up        # Postgres 16 em localhost:5434 (porta muda com CRIPTICA_DB_PORT)
 pnpm db:migrate   # aplica as migrations
 pnpm db:seed      # carrega as 20 pistas do guia
 pnpm db:down
 ```
 
-## Ambientes (plano técnico)
+## Pilha completa no Docker
 
-| Ambiente | Web               | API + banco                                                                | Deploy          |
-| -------- | ----------------- | -------------------------------------------------------------------------- | --------------- |
-| Local    | `pnpm dev`        | Postgres do `docker-compose.yml`                                           | —               |
-| Staging  | Preview da Vercel | Serviço de staging no Railway/Render, banco próprio sem dados de jogadores | A cada PR       |
-| Produção | Vercel            | Railway/Render com Postgres gerenciado e backup diário                     | Merge na `main` |
+```bash
+pnpm stack:secrets   # uma vez: cria infra/.env (a API não sobe com segredo de exemplo)
+pnpm stack:up        # build + sobe tudo; site em http://localhost
+pnpm stack:logs
+pnpm stack:down
+```
 
-### Web (Vercel)
+Ordem de subida, garantida pelos `depends_on`:
 
-- Root directory: `apps/web`. A Vercel detecta o Turborepo e roda `turbo build --filter=@criptica/web`.
-- Variáveis: `NEXT_PUBLIC_API_URL`, `API_URL`, `ADMIN_API_KEY`, `ADMIN_PASSWORD`.
+1. **postgres** fica saudável (`pg_isready`).
+2. **migrate** roda `prisma migrate deploy` (e o seed, se `SEED=true`) e sai.
+3. **api** sobe quando o migrate termina sem erro; saudável quando `/health` responde.
+4. **web** sobe quando a API está saudável.
+5. **caddy** sobe por último. É o **único serviço com portas publicadas** (80 e 443).
 
-### API (Railway ou Render)
+| Caminho                     | Vai para                                 |
+| --------------------------- | ---------------------------------------- |
+| `/v1/*`, `/health`, `/docs` | api:4000                                 |
+| `/v1/admin/*`               | 404 (só o Next chama, pela rede interna) |
+| `/_manutencao/*`            | arquivos da página de manutenção         |
+| todo o resto                | web:3000                                 |
 
-- Imagem: `infra/docker/api.Dockerfile` (contexto na raiz do repositório).
-- O container roda `prisma migrate deploy` antes de subir.
-- Variáveis: `DATABASE_URL`, `WEB_URL`, `ADMIN_API_KEY`, `API_PORT`.
-- Health check: `GET /health`.
-- **Uma instância só no MVP.** As rotinas agendadas (estatísticas a cada 5 min, fechamento à meia-noite, alerta de estoque) rodariam em dobro com mais de uma; ao escalar, proteja-as com `pg_advisory_lock`.
+Em produção, ponha o domínio em `SITE_ADDRESS` (ex.: `criptica.com.br`) e `PUBLIC_URL` (`https://criptica.com.br`) no `infra/.env`: o Caddy emite e renova o certificado sozinho. Desligue o `SEED`.
 
-### Monitoramento (a configurar)
+### Segredos
+
+`JWT_SECRET`, `ADMIN_API_KEY`, `ADMIN_PASSWORD` e `POSTGRES_PASSWORD` vêm do `infra/.env`. Em produção, a API se recusa a subir com valores curtos, `troque-*` ou `dev-*`, e o painel `/admin` fica desligado com senha fraca.
+
+### Manutenção
+
+A página "Estamos em reparo" (`caddy/manutencao/index.html`) aparece de dois jeitos:
+
+- **Sozinha**, durante deploy ou com o site/API fora do ar (o Caddy recebe 502/503/504).
+- **Manual**: `pnpm stack:manutencao liga` (e `desliga`). Não reinicia nada.
+
+O navegador recebe a página com 503 e `Retry-After: 60`; ela tenta de novo a cada 15 s e recarrega quando o site volta. Chamadas a `/v1/*` recebem JSON `{"code":"EM_MANUTENCAO"}`. As fontes são locais (licença OFL em `caddy/manutencao/assets/fontes/OFL.txt`), sem nenhuma requisição externa.
+
+## Outras hospedagens
+
+As mesmas imagens servem para Railway, Render ou uma VPS. Ao separar os serviços:
+
+- **Web**: `NEXT_PUBLIC_API_URL` (definida no build), `API_URL`, `ADMIN_API_KEY`, `ADMIN_PASSWORD`.
+- **API**: `DATABASE_URL`, `WEB_URL`, `JWT_SECRET`, `ADMIN_API_KEY`, `TRUST_PROXY` (atrás de proxy). Health check: `GET /health`. Rode o alvo `migrate` antes de cada versão.
+- **Uma instância da API só no MVP.** As rotinas agendadas (estatísticas a cada 5 min, fechamento à meia-noite, alerta de estoque) rodariam em dobro com mais de uma; ao escalar, proteja-as com `pg_advisory_lock`.
+
+## Monitoramento (a configurar)
 
 - Sentry no front e na API.
 - Uptime em `/health` e alerta se `/v1/clues/today` voltar 404.

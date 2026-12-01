@@ -1,0 +1,25 @@
+# Banco para desenvolvimento com `pnpm dev` (separado da pilha completa: outro projeto e outro volume).
+#   pnpm db:up / pnpm db:down
+# Credenciais fixas de desenvolvimento, as mesmas do .env.example da raiz.
+name: criptica-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: criptica
+      POSTGRES_PASSWORD: criptica
+      POSTGRES_DB: criptica
+    ports:
+      - '${CRIPTICA_DB_PORT:-5434}:5432'
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U criptica -d criptica']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata-dev:

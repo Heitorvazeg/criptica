@@ -6,7 +6,7 @@ Dec 1, 2026 · @Heitor Vaz
 
 O MVP publica uma pista críptica por dia, com dicas progressivas, explicação final e arquivo das pistas anteriores. Cada partida terminada vira um registro no banco, e as estatísticas do dia saem de consultas agregadas sobre esses registros. Tudo roda num monorepo com Next.js no front, NestJS na API e um único Postgres.
 
-Não haverá login no MVP. O jogador é identificado por um ID anônimo gerado no navegador, o que já permite sequência de dias, histórico e estatísticas sem conta.
+Jogar não exige conta. O jogador é identificado por um ID anônimo gerado no navegador, o que já permite sequência de dias, histórico e estatísticas. A conta (e-mail e senha) é opcional e serve para levar o progresso para outros aparelhos; a recuperação de senha por e-mail fica para quando houver envio de e-mail.
 
 | Entra no MVP                                              | Fica para depois                   |
 | --------------------------------------------------------- | ---------------------------------- |
@@ -61,15 +61,17 @@ Convenções: commits no padrão Conventional Commits, `main` protegida, um PR p
 
 ## Modelo de dados no Postgres
 
-Cinco tabelas cobrem o MVP: pistas, jogadores anônimos, partidas, palpites e um cache das estatísticas do dia. Os nomes no código ficam em inglês, que é o padrão do ecossistema; a interface é toda em português.
+Sete tabelas cobrem o MVP: pistas, jogadores anônimos, partidas, palpites, um cache das estatísticas do dia, contas e sessões de login. Os nomes no código ficam em inglês, que é o padrão do ecossistema; a interface é toda em português.
 
 | Tabela             | Uma linha é                            | Colunas principais                                                                                                                                                                                                                                              |
 | ------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `clues`            | Uma pista                              | `id`, `number` (#042), `publish_date` (único), `text`, `enumeration`, `answer`, `answer_norm`, `types[]`, `difficulty` (1–3), `annotations` (jsonb), `hints` (jsonb), `explanation`, `status`, `author`, `created_at`                                           |
-| `players`          | Um aparelho/navegador anônimo          | `id` (UUID gerado no cliente), `created_at`, `last_seen_at`, `user_id` (nulo até existir conta, na fase 3)                                                                                                                                                      |
+| `players`          | Um aparelho/navegador anônimo          | `id` (UUID gerado no cliente), `created_at`, `last_seen_at`, `user_id` (único; nulo para jogador sem conta)                                                                                                                                                     |
 | `plays`            | Uma partida de um jogador numa pista   | `id`, `player_id`, `clue_id`, `started_at`, `finished_at`, `outcome` (`solved` / `revealed`; nulo enquanto a partida está aberta), `hints_used`, `letters_revealed`, `wrong_guesses`, `duration_ms`, `from_archive` (definido pelo servidor ao criar a partida) |
 | `guesses`          | Um palpite errado                      | `play_id`, `guess_norm`, `created_at`                                                                                                                                                                                                                           |
 | `clue_daily_stats` | Estatísticas consolidadas de uma pista | `clue_id`, `players`, `solved`, `revealed`, `avg_hints`, `median_ms`, `stars` (jsonb: 0–3), `top_wrong` (jsonb), `refreshed_at`                                                                                                                                 |
+| `users`            | Uma conta                              | `id`, `name`, `email` (único, minúsculas), `password_hash` (bcrypt), `role` (`player` / `admin`), `active`, `credential_version`, `created_at`, `last_login_at`                                                                                                 |
+| `sessions`         | Uma sessão de login (refresh token)    | `id`, `user_id`, `token_hash` (SHA-256, único), `credential_version`, `last_used_at`, `expires_at`, `revoked_at`                                                                                                                                                |
 
 Regras que o banco garante:
 
@@ -86,21 +88,28 @@ A tabela `guesses` é opcional, mas barata e rende a estatística mais divertida
 
 A API é a única dona da verdade: ela guarda a resposta, controla a ordem das dicas e mede o tempo. O front só recebe a resposta quando a partida termina, seja acertando ou revelando.
 
-Módulos: `ClueModule` (pista do dia e arquivo), `PlayModule` (partida, dicas, palpites), `StatsModule` (agregações), `AdminModule` (cadastro e agenda de pistas) e `HealthModule`.
+Pastas de `apps/api/src`: `common` (erros com código, filtro, logs, limites, pipes), `core` (configuração, rotinas, segredos, swagger), `auth` (jogador anônimo, contas, guards e decorators), `database` (Prisma) e `modules` (`clue`, `play`, `stats`, `admin`, `health`).
 
-| Rota                            | Faz                                                                                               | Devolve                                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `GET /v1/clues/today`           | Pista do dia no horário de Brasília                                                               | `id`, `number`, `text`, `enumeration`, sem resposta                                                 |
-| `GET /v1/clues/:number`         | Pista do arquivo, só se `publish_date <= hoje`                                                    | Igual à de cima                                                                                     |
-| `GET /v1/archive?month=2027-01` | Lista do mês, só pistas publicadas até ontem                                                      | Número, data e estrelas do jogador em cada pista                                                    |
-| `POST /v1/plays`                | Cria ou retoma a partida do jogador naquela pista                                                 | Estado: dicas já usadas, letras reveladas, se terminou                                              |
-| `GET /v1/plays/:id`             | Estado atual da partida                                                                           | Igual ao de cima                                                                                    |
-| `POST /v1/plays/:id/hint`       | Próximo degrau (`step`) ou uma letra (`letter`)                                                   | Conteúdo da dica: trechos destacados, tipo, trocas                                                  |
-| `POST /v1/plays/:id/guess`      | Confere o palpite normalizado; com número errado de letras é recusado (422) sem contar nem gravar | `correct: false`, ou a resposta completa e a explicação                                             |
-| `POST /v1/plays/:id/reveal`     | Encerra como revelada                                                                             | Resposta, marcações e explicação                                                                    |
-| `GET /v1/clues/:number/stats`   | Estatísticas do dia                                                                               | Só para quem já terminou a partida                                                                  |
-| `DELETE /v1/players/me`         | Botão "apagar meus dados"                                                                         | 204; remove jogador, partidas e palpites                                                            |
-| `/v1/admin/clues`               | CRUD, revisão e agendamento                                                                       | Protegido por chave de API no MVP; chamado só pelo servidor do Next, a chave nunca vai ao navegador |
+Toda resposta de erro tem um `code` estável (`packages/shared/src/erros.ts`), e o front decide pelo código, nunca pela mensagem.
+
+| Rota                            | Faz                                                                                               | Devolve                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `GET /v1/clues/today`           | Pista do dia no horário de Brasília                                                               | `id`, `number`, `text`, `enumeration`, sem resposta                                    |
+| `GET /v1/clues/:number`         | Pista do arquivo, só se `publish_date <= hoje`                                                    | Igual à de cima                                                                        |
+| `GET /v1/archive?month=2027-01` | Lista do mês, só pistas publicadas até ontem                                                      | Número, data e estrelas do jogador em cada pista                                       |
+| `POST /v1/plays`                | Cria ou retoma a partida do jogador naquela pista                                                 | Estado: dicas já usadas, letras reveladas, se terminou                                 |
+| `GET /v1/plays/:id`             | Estado atual da partida                                                                           | Igual ao de cima                                                                       |
+| `POST /v1/plays/:id/hint`       | Próximo degrau (`step`) ou uma letra (`letter`)                                                   | Conteúdo da dica: trechos destacados, tipo, trocas                                     |
+| `POST /v1/plays/:id/guess`      | Confere o palpite normalizado; com número errado de letras é recusado (422) sem contar nem gravar | `correct: false`, ou a resposta completa e a explicação                                |
+| `POST /v1/plays/:id/reveal`     | Encerra como revelada                                                                             | Resposta, marcações e explicação                                                       |
+| `GET /v1/clues/:number/stats`   | Estatísticas do dia                                                                               | Só para quem já terminou a partida                                                     |
+| `DELETE /v1/players/me`         | Botão "apagar meus dados"                                                                         | 204; remove jogador, partidas e palpites                                               |
+| `/v1/admin/clues`               | CRUD, revisão e agendamento                                                                       | Conta `admin` ou chave de API (servidor do Next); o Caddy bloqueia `/v1/admin` de fora |
+| `POST /v1/auth/signup`          | Cria conta (papel `player`) e entra; leva o jogador do aparelho                                   | Access token (15 min), refresh token, usuário e o `playerId` que o aparelho deve usar  |
+| `POST /v1/auth/login`           | Entra; partidas anônimas do aparelho passam para a conta                                          | Igual ao de cima; senha errada e e-mail inexistente dão a mesma resposta               |
+| `POST /v1/auth/refresh`         | Novo access token                                                                                 | Igual ao de cima; sessão expira após 90 dias sem uso                                   |
+| `POST /v1/auth/logout`          | Revoga a sessão                                                                                   | 204                                                                                    |
+| `GET /v1/auth/me`               | Conta logada                                                                                      | Nome, e-mail e papel                                                                   |
 
 Regras de segurança e consistência:
 
@@ -181,7 +190,7 @@ O ID anônimo resolve o MVP sem login, mas deve ser tratado como dado pessoal: u
 - **Página de privacidade** explicando o que é guardado (partidas e palpites) e para quê (estatísticas e histórico).
 - **Estatísticas públicas só agregadas.** Nenhuma tela mostra dados de um jogador para outro.
 
-Limitação conhecida: quem joga no celular e no computador vira dois jogadores, com duas sequências. Isso se resolve na fase 3, depois do lançamento: ao criar conta, os IDs anônimos daquele aparelho são ligados ao `user_id` e as partidas são unificadas.
+Quem joga sem conta no celular e no computador vira dois jogadores, com duas sequências. Com conta, cada aparelho passa a usar o jogador da conta ao entrar, e as partidas anônimas daquele aparelho são unificadas (menos as de pistas que a conta já jogou). Ao sair, o aparelho volta a ser anônimo com um ID novo.
 
 Antes de lançar publicamente, vale uma revisão rápida da política de privacidade por alguém da área jurídica.
 

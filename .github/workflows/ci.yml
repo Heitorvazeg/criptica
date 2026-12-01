@@ -5,7 +5,16 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  NEXT_TELEMETRY_DISABLED: 1
+
 jobs:
+  # Lint, tipos, testes unitários, build e o e2e da API contra um Postgres real
   verificar:
     runs-on: ubuntu-latest
     services:
@@ -19,21 +28,46 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U criptica" --health-interval 5s --health-timeout 3s --health-retries 10
     env:
+      # Variáveis de ambiente têm prioridade sobre o .env copiado abaixo
       DATABASE_URL: postgresql://criptica:criptica@localhost:5432/criptica?schema=public
       ADMIN_API_KEY: ci
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4 # versão vem de packageManager no package.json
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: cp .env.example .env
-      # Só o que mudou roda (cache do Turborepo)
-      - run: pnpm turbo lint typecheck test build
-      - name: Banco e teste "a resposta não vaza"
+      - name: Lint, tipos, testes e build
+        run: pnpm turbo lint typecheck test build
+      - name: Formatação
+        run: pnpm prettier --check .
+      - name: Migrations e seed
         run: |
           pnpm --filter @criptica/db exec prisma migrate deploy
           pnpm db:seed
-          pnpm --filter @criptica/api test:e2e
+      - name: E2E da API (a resposta não vaza)
+        run: pnpm --filter @criptica/api test:e2e
+
+  # Constrói as imagens, sobe postgres → migrate → api → web → caddy e testa pelo Caddy
+  pilha-docker:
+    runs-on: ubuntu-latest
+    needs: verificar
+    steps:
+      - uses: actions/checkout@v4
+      - name: Segredos da pilha (aleatórios a cada execução)
+        run: sh infra/scripts/gerar-segredos.sh
+      - name: Build das imagens
+        run: docker compose -f infra/docker-compose.yml build
+      - name: Subir a pilha
+        run: docker compose -f infra/docker-compose.yml up -d --wait --wait-timeout 180
+      - name: Smoke test pelo Caddy
+        run: sh infra/scripts/smoke.sh
+      - name: Logs
+        if: failure()
+        run: docker compose -f infra/docker-compose.yml logs --no-color
+      - name: Derrubar
+        if: always()
+        run: docker compose -f infra/docker-compose.yml down -v

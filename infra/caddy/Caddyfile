@@ -1,0 +1,75 @@
+# Proxy reverso: o único serviço exposto para fora.
+# SITE_ADDRESS=":80" responde em HTTP (local). Com um domínio (ex.: criptica.com.br),
+# o Caddy emite e renova o certificado HTTPS sozinho.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	# Arquivos da página de manutenção (fontes): servidos pelo próprio Caddy, sempre
+	handle_path /_manutencao/* {
+		root * /srv/manutencao/assets
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	# Manutenção manual: existe /srv/manutencao/ATIVA (infra/scripts/manutencao.sh liga)
+	@manual file {
+		root /srv/manutencao
+		try_files /ATIVA
+	}
+	handle @manual {
+		error "Em manutenção" 503
+	}
+
+	# Rotas de admin da API: só o servidor do Next chama, pela rede interna
+	@admin path /v1/admin /v1/admin/*
+	handle @admin {
+		respond 404
+	}
+
+	# API: rotas públicas, health e documentação
+	@api path /v1/* /health /docs /docs/*
+	handle @api {
+		reverse_proxy api:4000
+	}
+
+	# Todo o resto é o site
+	handle {
+		reverse_proxy web:3000
+	}
+
+	# Manutenção: manual (acima) ou durante deploy, quando o proxy não alcança o serviço
+	# (502/503/504). Erros devolvidos pelos próprios apps passam direto.
+	handle_errors 502 503 504 {
+		header Retry-After "60"
+		header Cache-Control "no-store"
+
+		# Chamadas do JavaScript recebem JSON, no formato de erro da API (code em packages/shared)
+		@json path /v1/* /health
+		handle @json {
+			header Content-Type "application/json; charset=utf-8"
+			respond `{"statusCode":503,"code":"EM_MANUTENCAO","message":"Em manutenção. Tente novamente em instantes."}` 503
+		}
+
+		# Navegador: página estática (o site também pode estar parado)
+		handle {
+			root * /srv/manutencao
+			rewrite * /index.html
+			file_server {
+				status 503
+			}
+		}
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

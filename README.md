@@ -10,13 +10,13 @@ A documentação de produto e técnica está em [`docs/`](docs/README.md).
 criptica/
 ├─ apps/
 │  ├─ web/          Next.js (App Router) + Tailwind: início, jogo, arquivo, estatísticas, admin
-│  └─ api/          NestJS: pista do dia, partidas, dicas, palpites, estatísticas, admin, health
+│  └─ api/          NestJS: common, core, auth (contas), database e modules (pistas, partidas, estatísticas, admin)
 ├─ packages/
 │  ├─ shared/       tipos, schemas Zod, normalizar(), estrelas(), hoje() — usados pelos dois apps
 │  ├─ db/           schema Prisma, migrations e seed com as 20 pistas do guia
 │  └─ config/       tsconfig, ESLint e Prettier compartilhados
 ├─ docs/            plano técnico, guia de pistas, identidade visual
-├─ infra/           docker-compose (Postgres local), Dockerfile da API, notas de deploy
+├─ infra/           docker-compose (pilha completa e banco de dev), Dockerfiles, Caddy, scripts
 └─ .github/         CI
 ```
 
@@ -34,13 +34,16 @@ pnpm dev                                # web em :3000, API em :4000 (docs em :4
 
 ## Comandos
 
-| Comando                                      | O que faz                                                 |
-| -------------------------------------------- | --------------------------------------------------------- |
-| `pnpm dev`                                   | Sobe web, API e o build em watch dos pacotes              |
-| `pnpm build` / `lint` / `typecheck` / `test` | Rodam em todo o monorepo via Turborepo                    |
-| `pnpm --filter @criptica/api test:e2e`       | Testa que a resposta não vaza (precisa do banco com seed) |
-| `pnpm --filter @criptica/web test:e2e`       | Fluxo principal no navegador (Playwright)                 |
-| `pnpm db:studio`                             | Abre o Prisma Studio                                      |
+| Comando                                       | O que faz                                                       |
+| --------------------------------------------- | --------------------------------------------------------------- |
+| `pnpm dev`                                    | Sobe web, API e o build em watch dos pacotes                    |
+| `pnpm build` / `lint` / `typecheck` / `test`  | Rodam em todo o monorepo via Turborepo                          |
+| `pnpm --filter @criptica/api test:e2e`        | Resposta não vaza e fluxo de contas (precisa do banco com seed) |
+| `pnpm --filter @criptica/web test:e2e`        | Fluxo principal no navegador (Playwright)                       |
+| `pnpm db:studio`                              | Abre o Prisma Studio                                            |
+| `pnpm stack:secrets`                          | Cria `infra/.env` com segredos aleatórios (uma vez)             |
+| `pnpm stack:up` / `stack:down` / `stack:logs` | Pilha completa no Docker, atrás do Caddy (em :80)               |
+| `pnpm stack:manutencao liga` / `desliga`      | Liga ou desliga a página de manutenção                          |
 
 ## Convenções
 

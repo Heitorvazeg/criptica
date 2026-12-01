@@ -36,80 +36,80 @@ body {
 }
 
 @layer components {
-/* ---------- grifo (assinatura da marca) ---------- */
-.grifo {
-  --c: var(--color-grifo);
-  background-image: linear-gradient(
-    100deg,
-    transparent 0 0.6%,
-    var(--c) 1.6% 97.4%,
-    transparent 99%
-  );
-  background-repeat: no-repeat;
-  background-position: 0 62%;
-  background-size: 0% 80%;
-  border-radius: 0.25em 0.45em 0.3em 0.5em;
-  padding: 0 0.12em;
-  margin: 0 -0.04em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  transition: background-size 0.55s cubic-bezier(0.6, 0.1, 0.3, 1);
-}
-.grifo[data-on='true'] {
-  background-size: 100% 80%;
-}
-.grifo[data-role='definition'] {
-  --c: var(--color-def);
-}
-.grifo[data-role='definition'][data-on='true'] {
-  text-decoration: underline 2px var(--color-def-sub);
-  text-underline-offset: 4px;
-}
-.grifo[data-role='indicator'] {
-  --c: var(--color-ind);
-}
-.grifo[data-role='fodder'] {
-  --c: var(--color-mat);
-}
-.grifo[data-role='link'] {
-  --c: var(--color-lig);
-}
+  /* ---------- grifo (assinatura da marca) ---------- */
+  .grifo {
+    --c: var(--color-grifo);
+    background-image: linear-gradient(
+      100deg,
+      transparent 0 0.6%,
+      var(--c) 1.6% 97.4%,
+      transparent 99%
+    );
+    background-repeat: no-repeat;
+    background-position: 0 62%;
+    background-size: 0% 80%;
+    border-radius: 0.25em 0.45em 0.3em 0.5em;
+    padding: 0 0.12em;
+    margin: 0 -0.04em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-size 0.55s cubic-bezier(0.6, 0.1, 0.3, 1);
+  }
+  .grifo[data-on='true'] {
+    background-size: 100% 80%;
+  }
+  .grifo[data-role='definition'] {
+    --c: var(--color-def);
+  }
+  .grifo[data-role='definition'][data-on='true'] {
+    text-decoration: underline 2px var(--color-def-sub);
+    text-underline-offset: 4px;
+  }
+  .grifo[data-role='indicator'] {
+    --c: var(--color-ind);
+  }
+  .grifo[data-role='fodder'] {
+    --c: var(--color-mat);
+  }
+  .grifo[data-role='link'] {
+    --c: var(--color-lig);
+  }
 
-/* Pauta de caderno atrás da pista */
-.pautado {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 calc(1.5em - 1px),
-    var(--color-pauta) calc(1.5em - 1px) 1.5em
-  );
-  line-height: 1.5;
-}
+  /* Pauta de caderno atrás da pista */
+  .pautado {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(1.5em - 1px),
+      var(--color-pauta) calc(1.5em - 1px) 1.5em
+    );
+    line-height: 1.5;
+  }
 
-/* Caixa de letra: logo, resposta, calendário */
-.caixa {
-  display: grid;
-  place-items: center;
-  border: 1.5px solid var(--color-linha);
-  border-radius: 6px;
-  background: var(--color-cartao);
-  font-weight: 700;
-}
-.caixa-grifada {
-  position: relative;
-  isolation: isolate;
-}
-.caixa-grifada::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: -12%;
-  right: -12%;
-  top: 41%;
-  height: 36%;
-  background: var(--color-marca);
-  border-radius: 2px 5px 3px 6px;
-  transform: rotate(-5deg);
-}
+  /* Caixa de letra: logo, resposta, calendário */
+  .caixa {
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--color-linha);
+    border-radius: 6px;
+    background: var(--color-cartao);
+    font-weight: 700;
+  }
+  .caixa-grifada {
+    position: relative;
+    isolation: isolate;
+  }
+  .caixa-grifada::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: -12%;
+    right: -12%;
+    top: 41%;
+    height: 36%;
+    background: var(--color-marca);
+    border-radius: 2px 5px 3px 6px;
+    transform: rotate(-5deg);
+  }
 }
 
 @keyframes treme {

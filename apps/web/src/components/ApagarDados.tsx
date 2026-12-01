@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { api } from '@/lib/api-cliente';
+import { api, conta } from '@/lib/api-cliente';
 import { esquecerJogador } from '@/lib/jogador';
 
 /** "Apagar meus dados" (LGPD): remove jogador, partidas e palpites e gera um ID novo. */
@@ -11,6 +11,8 @@ export function ApagarDados() {
   const apagar = async () => {
     try {
       await api.apagarDados();
+      // com conta: sai também (a conta fica, sem partidas)
+      await conta.sair();
       esquecerJogador();
       setEstado('feito');
     } catch {

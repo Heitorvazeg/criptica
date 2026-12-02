@@ -15,7 +15,7 @@ const literata = Literata({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'CRÍPTICA · uma pista críptica por dia', template: '%s · CRÍPTICA' },
+  title: { default: 'CRÍPTICA · uma charada críptica por dia', template: '%s · CRÍPTICA' },
   description: 'Uma frase comum que, grifada do jeito certo, revela outra coisa.',
 };
 

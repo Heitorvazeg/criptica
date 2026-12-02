@@ -11,7 +11,7 @@ export default function Arquivo() {
       <p className="text-sm text-lapis">Cada dia é uma caixa. Quanto mais estrelas, mais tinta.</p>
       <Calendario />
       <p className="mt-3 text-sm text-lapis">
-        Pistas jogadas pelo arquivo mantêm as estrelas, mas não contam para a sequência.
+        Charadas jogadas pelo arquivo mantêm as estrelas, mas não contam para a sequência.
       </p>
       <Rodape ativo="/arquivo" />
     </main>

@@ -9,10 +9,10 @@ type Props = { params: Promise<{ numero: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { numero } = await params;
-  return { title: `Pista #${numero.padStart(3, '0')}` };
+  return { title: `Charada #${numero.padStart(3, '0')}` };
 }
 
-/** Tela de jogo: pista de hoje ou do arquivo (só publicadas). */
+/** Tela de jogo: charada de hoje ou do arquivo (só publicadas). */
 export default async function PaginaPista({ params }: Props) {
   const numero = Number((await params).numero);
   if (!Number.isInteger(numero) || numero < 1) notFound();

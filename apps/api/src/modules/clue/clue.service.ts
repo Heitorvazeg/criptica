@@ -18,7 +18,7 @@ export class ClueService {
     if (!clue)
       throw AppException.naoEncontrado(
         CodigosErro.SEM_PISTA_HOJE,
-        'Nenhuma pista agendada para hoje',
+        'Nenhuma charada agendada para hoje',
       );
     return paraPublica(clue);
   }
@@ -29,7 +29,7 @@ export class ClueService {
       where: { number: numero, status: 'scheduled', publishDate: { lte: dataDeHoje() } },
     });
     if (!clue)
-      throw AppException.naoEncontrado(CodigosErro.PISTA_NAO_ENCONTRADA, 'Pista não encontrada');
+      throw AppException.naoEncontrado(CodigosErro.PISTA_NAO_ENCONTRADA, 'Charada não encontrada');
     return clue;
   }
 

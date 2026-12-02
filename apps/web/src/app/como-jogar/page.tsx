@@ -9,7 +9,7 @@ export default function ComoJogar() {
     <main className="mx-auto max-w-xl px-4 py-6">
       <h1 className="font-serif text-3xl">Como jogar</h1>
       <p className="mt-3">
-        Toda pista tem <b>duas formas de chegar à mesma resposta</b>: uma{' '}
+        Toda charada tem <b>duas formas de chegar à mesma resposta</b>: uma{' '}
         <span className="grifo" data-role="definition" data-on="true">
           definição
         </span>

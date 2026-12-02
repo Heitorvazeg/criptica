@@ -9,9 +9,9 @@ export default function NaoEncontrada() {
         </span>{' '}
         por aqui
       </h1>
-      <p className="mt-3 text-lapis">Essa pista não existe ou ainda não foi publicada.</p>
+      <p className="mt-3 text-lapis">Essa charada não existe ou ainda não foi publicada.</p>
       <Link href="/" className="mt-6 inline-block font-semibold text-tinta underline">
-        Ir para a pista de hoje
+        Ir para a charada de hoje
       </Link>
     </main>
   );

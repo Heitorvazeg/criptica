@@ -179,7 +179,7 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
       </p>
     );
   }
-  if (!estado) return <p className="py-20 text-center text-lapis">Abrindo a pista…</p>;
+  if (!estado) return <p className="py-20 text-center text-lapis">Abrindo a charada…</p>;
 
   if (estado.result) return <Resultado pista={pista} estado={estado} />;
 
@@ -321,7 +321,7 @@ function Cabecalho({ pista }: { pista: PistaPublica }) {
       <div className="flex-1 leading-tight">
         <b className="block text-sm first-letter:uppercase">{data}</b>
         <span className="text-xs text-lapis">
-          Pista #{String(pista.number).padStart(3, '0')} · nível {nivel} · por {pista.author}
+          Charada #{String(pista.number).padStart(3, '0')} · nível {nivel} · por {pista.author}
         </span>
       </div>
       <Link
@@ -355,7 +355,7 @@ function Resultado({ pista, estado }: { pista: PistaPublica; estado: EstadoParti
   const compartilhar = async () => {
     // O texto nunca contém a resposta
     const texto = [
-      `CRÍPTICA · Pista #${String(pista.number).padStart(3, '0')} · ${r.types.map((t) => NOME_TIPO[t]).join(' + ')}`,
+      `CRÍPTICA · Charada #${String(pista.number).padStart(3, '0')} · ${r.types.map((t) => NOME_TIPO[t]).join(' + ')}`,
       revelou
         ? 'Resposta revelada'
         : `Resolvida ${ajudas === 0 ? 'sem ajudas' : ajudas === 1 ? 'com 1 ajuda' : `com ${ajudas} ajudas`} · ${estado.wrongGuesses + 1} ${estado.wrongGuesses === 0 ? 'palpite' : 'palpites'}`,

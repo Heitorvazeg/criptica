@@ -5,7 +5,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 export function configurarSwagger(app: INestApplication) {
   const docs = new DocumentBuilder()
     .setTitle('CRÍPTICA API')
-    .setDescription('Pista do dia, partidas, dicas e estatísticas')
+    .setDescription('Charada do dia, partidas, dicas e estatísticas')
     .setVersion('0.1')
     .addApiKey({ type: 'apiKey', name: 'X-Player-Id', in: 'header' }, 'player')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'jwt')

@@ -9,6 +9,10 @@ const config: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, '../../'),
   // O lint roda separado (turbo lint), não no build
   eslint: { ignoreDuringBuilds: true },
+  // Na interface a pista se chama charada; links antigos continuam funcionando
+  async redirects() {
+    return [{ source: '/pista/:numero', destination: '/charada/:numero', permanent: true }];
+  },
 };
 
 export default config;

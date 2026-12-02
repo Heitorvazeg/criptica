@@ -17,7 +17,7 @@ Quando uma decisão mudar, atualize o documento aqui e o código no mesmo PR.
 | Estrelas, fuso de Brasília | `packages/shared/src/regras.ts`                               |
 | Tipos de pista e schemas   | `packages/shared/src/schemas.ts`                              |
 | Tabelas                    | `packages/db/prisma/schema.prisma`                            |
-| As 20 pistas do guia       | `packages/db/prisma/pistas-guia.ts`                           |
+| As 60 pistas iniciais      | `packages/db/prisma/seed/pistas-iniciais.md`                  |
 | Escada de dicas            | `apps/api/src/play/dicas.ts`                                  |
 | Consulta das estatísticas  | `apps/api/src/stats/stats.service.ts`                         |
 | Cores e fontes             | `apps/web/src/app/globals.css`, `apps/web/src/app/layout.tsx` |

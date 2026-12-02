@@ -57,7 +57,7 @@ criptica/                     (nome provisório)
 | Validação    | Zod no `shared`, usado no front e num pipe do Nest                         | Uma regra só para os dois lados                                                                    |
 | Testes       | Vitest no `shared`, Jest + Supertest na API, Playwright no fluxo principal | Cobrir normalização, dicas e o jogo de ponta a ponta                                               |
 
-Convenções: commits no padrão Conventional Commits, `main` protegida, um PR por funcionalidade. O seed do `packages/db` carrega as 20 pistas do banco inicial do guia (seção 8) para todo mundo desenvolver com dados reais. Só a pista SOLDADO tem marcações e textos de dica completos no guia; as outras 19 precisam ganhar `annotations` e `hints` antes de entrar no seed.
+Convenções: commits no padrão Conventional Commits, `main` protegida, um PR por funcionalidade. O seed do `packages/db` lê `prisma/seed/pistas-iniciais.md` (60 pistas com marcações e explicações) e distribui 30 nos dias anteriores e 30 de hoje em diante, seguindo o calendário de dificuldade. Também cria uma conta admin e uma de jogador.
 
 ## Modelo de dados no Postgres
 
@@ -124,22 +124,22 @@ Regras de segurança e consistência:
 
 O front usa App Router, pensado primeiro para celular. A pista chega renderizada no servidor, para abrir rápido, e o jogo em si é um componente de cliente que conversa com a API.
 
-| Rota              | Conteúdo                                                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------------------------- |
-| `/`               | Início: pista do dia em destaque, sequência, últimos dias e "Para hoje"                                   |
-| `/arquivo`        | Calendário do mês com as estrelas de cada pista já jogada                                                 |
-| `/pista/[numero]` | Tela de jogo (pista de hoje ou do arquivo): caixas, teclado, dicas, explicação e estatísticas ao terminar |
-| `/como-jogar`     | Tipos de pista, indicadores e glossário de abreviações (conteúdo do guia em PDF)                          |
-| `/estatisticas`   | Sequência atual e recorde, distribuição de estrelas, pistas jogadas                                       |
-| `/admin`          | Painel interno: cadastrar, marcar trechos, revisar e agendar pistas                                       |
-| `/privacidade`    | O que é guardado e para quê (LGPD)                                                                        |
+| Rota                | Conteúdo                                                                                                    |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `/`                 | Início: pista do dia em destaque, sequência, últimos dias e "Para hoje"                                     |
+| `/arquivo`          | Calendário do mês com as estrelas de cada pista já jogada                                                   |
+| `/charada/[numero]` | Tela de jogo (charada de hoje ou do arquivo): caixas, teclado, dicas, explicação e estatísticas ao terminar |
+| `/como-jogar`       | Tipos de pista, indicadores e glossário de abreviações (conteúdo do guia em PDF)                            |
+| `/estatisticas`     | Sequência atual e recorde, distribuição de estrelas, pistas jogadas                                         |
+| `/admin`            | Painel interno: cadastrar, marcar trechos, revisar e agendar pistas                                         |
+| `/privacidade`      | O que é guardado e para quê (LGPD)                                                                          |
 
 Decisões de implementação:
 
 - **Identidade:** na primeira visita o front gera um UUID e guarda em `localStorage` e num cookie. O cookie permite ao servidor saber o jogador na renderização das páginas pessoais (`/arquivo`, `/estatisticas`), que não vão para cache compartilhado.
 - **Estado do jogo:** a API é a fonte da verdade. O front guarda uma cópia em `localStorage` para mostrar a partida instantaneamente ao reabrir, e sincroniza logo em seguida.
 - **Chamadas:** TanStack Query, com tipos vindos do `shared`.
-- **Cache da pista do dia:** `/` e `/pista/[numero]` são renderizadas sem dados do jogador, por isso pode ficar em cache curto (60 s) na CDN: não contém a resposta nem nada pessoal. O estado da partida é buscado no cliente. A troca à meia-noite acontece sozinha quando o cache expira.
+- **Cache da pista do dia:** `/` e `/charada/[numero]` são renderizadas sem dados do jogador, por isso pode ficar em cache curto (60 s) na CDN: não contém a resposta nem nada pessoal. O estado da partida é buscado no cliente. A troca à meia-noite acontece sozinha quando o cache expira.
 - **Estilo:** Tailwind CSS. Identidade visual própria, sem copiar a do Minute Cryptic.
 - **Compartilhar:** Web Share API no celular, cópia para a área de transferência no computador. O texto nunca contém a resposta.
 - **Acessibilidade:** digitação pelo teclado físico, foco visível nas caixas, cores de destaque que não dependem só da cor (sublinhado para definição, por exemplo).
@@ -200,7 +200,7 @@ A recomendação para o MVP é usar plataformas gerenciadas e não administrar s
 
 | Ambiente | Onde                                          | Banco                                                          | Deploy          |
 | -------- | --------------------------------------------- | -------------------------------------------------------------- | --------------- |
-| Local    | `turbo dev`                                   | Postgres no `infra/docker-compose.yml`, com seed das 20 pistas | —               |
+| Local    | `turbo dev`                                   | Postgres no `infra/docker-compose.yml`, com seed das 60 pistas | —               |
 | Staging  | Preview da Vercel + serviço de staging da API | Banco próprio, cópia sem dados de jogadores                    | A cada PR       |
 | Produção | Vercel + Railway/Render                       | Postgres gerenciado com backup diário                          | Merge na `main` |
 

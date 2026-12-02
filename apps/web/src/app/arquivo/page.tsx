@@ -13,7 +13,7 @@ export default function Arquivo() {
       </Topo>
       <Calendario />
       <p className="mt-4 text-center text-xs text-lapis">
-        Pistas jogadas pelo arquivo mantêm as estrelas, mas não contam para a sequência.
+        Charadas jogadas pelo arquivo mantêm as estrelas, mas não contam para a sequência.
       </p>
     </main>
   );

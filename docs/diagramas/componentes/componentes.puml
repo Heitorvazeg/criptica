@@ -1,0 +1,75 @@
+@startuml componentes
+!include ../_estilo/criptica.puml
+
+title Críptica · visão geral
+
+skinparam componentStyle rectangle
+skinparam ComponentBackgroundColor $cartao
+skinparam ComponentBorderColor $tinta
+skinparam ComponentFontSize 12
+skinparam PackageBackgroundColor $papel
+skinparam PackageBorderColor $linha
+skinparam PackageFontColor $tinta
+skinparam NodeBackgroundColor $tintaSuave
+skinparam NodeBorderColor $tinta
+skinparam NodeFontSize 14
+skinparam DatabaseBackgroundColor $mat
+skinparam DatabaseBorderColor $lapis
+skinparam ActorBorderColor $tinta
+skinparam ActorBackgroundColor $tintaSuave
+skinparam nodesep 40
+skinparam ranksep 60
+
+actor "Jogador" as jogador
+actor "Editor" as editor
+
+node "Caddy\nproxy reverso · HTTPS · manutenção" as caddy
+
+package "Docker Compose (rede interna)" {
+  node "web\nNext 15" as web {
+    [Jogo e arquivo] as wJogo
+    [Conta] as wConta
+    [Painel admin] as wAdmin
+  }
+
+  node "api\nNest 11" as api {
+    [auth] as aAuth
+    [clue] as aClue
+    [play] as aPlay
+    [stats] as aStats
+    [admin] as aAdmin
+  }
+
+  database "Postgres 16" as pg
+}
+
+package "Pacotes compartilhados" {
+  [shared\nregras · schemas · normalizar] as shared
+  [db\nPrisma · migrations · seed] as dbpkg
+}
+
+jogador --> caddy
+editor --> caddy
+caddy --> web : páginas
+caddy --> api : /v1
+web --> api : SSR e admin
+api --> pg : Prisma
+
+web ..> shared
+api ..> shared
+api ..> dbpkg
+dbpkg ..> pg : migrations
+
+aAuth -[hidden]right- aClue
+aClue -[hidden]right- aPlay
+aPlay -[hidden]right- aStats
+aStats -[hidden]right- aAdmin
+wJogo -[hidden]right- wConta
+wConta -[hidden]right- wAdmin
+
+legend right
+  Só o Caddy fica exposto.
+  Setas cheias: chamadas em execução
+  Setas tracejadas: dependência de código
+endlegend
+@enduml

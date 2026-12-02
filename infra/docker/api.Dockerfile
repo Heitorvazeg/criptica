@@ -20,7 +20,7 @@ RUN pnpm install --frozen-lockfile
 COPY --from=prune /repo/out/full/ .
 RUN pnpm turbo build --filter=@criptica/api
 
-# 3a. Migrations: prisma migrate deploy e, se SEED=true, as 20 pistas do guia
+# 3a. Migrations: prisma migrate deploy e, se SEED=true, a carga inicial (pistas e contas)
 FROM build AS migrate
 WORKDIR /repo/packages/db
 ENV SEED=false

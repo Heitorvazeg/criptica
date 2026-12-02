@@ -13,7 +13,7 @@ criptica/
 │  └─ api/          NestJS: common, core, auth (contas), database e modules (pistas, partidas, estatísticas, admin)
 ├─ packages/
 │  ├─ shared/       tipos, schemas Zod, normalizar(), estrelas(), hoje() — usados pelos dois apps
-│  ├─ db/           schema Prisma, migrations e seed com as 20 pistas do guia
+│  ├─ db/           schema Prisma, migrations e seed com as 60 pistas iniciais
 │  └─ config/       tsconfig, ESLint e Prettier compartilhados
 ├─ docs/            plano técnico, guia de pistas, identidade visual
 ├─ infra/           docker-compose (pilha completa e banco de dev), Dockerfiles, Caddy, scripts

@@ -115,8 +115,8 @@ export function Calendario() {
           return item ? (
             <Link
               key={dia}
-              href={`/pista/${item.number}`}
-              title={`Pista #${String(item.number).padStart(3, '0')}${item.stars !== null ? ` · ${item.stars} ★` : ''}`}
+              href={`/charada/${item.number}`}
+              title={`Charada #${String(item.number).padStart(3, '0')}${item.stars !== null ? ` · ${item.stars} ★` : ''}`}
               aria-label={`Dia ${dia}, ${item.outcome ? `${item.stars ?? 0} estrelas` : 'não jogada'}`}
               className={`${base} ${cor(item)} transition-transform hover:-translate-y-0.5 hover:shadow-[0_2px_0_var(--color-grafite)]`}
             >

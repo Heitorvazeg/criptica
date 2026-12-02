@@ -63,7 +63,7 @@ export function DiasRecentes() {
           return (
             <Link
               key={it.number}
-              href={`/pista/${it.number}`}
+              href={`/charada/${it.number}`}
               className="flex flex-col items-center gap-1.5 cartao-link rounded-xl py-3 text-sm font-semibold"
             >
               <span className={`caixa h-8 w-7 text-xs ${fundo(it.stars)}`}>{d.getDate()}</span>

@@ -36,25 +36,25 @@ export default async function Inicio() {
           </div>
 
           <div className="rounded-2xl rounded-tr-none border border-linha bg-cartao px-5 pb-5 pt-6 text-center shadow-sm">
-            <h1 className="mb-3 font-serif text-2xl font-semibold">Pista de hoje</h1>
+            <h1 className="mb-3 font-serif text-2xl font-semibold">Charada de hoje</h1>
             {pista ? (
               <>
                 <p className="mx-auto mb-5 max-w-md font-serif text-[clamp(21px,5vw,26px)] leading-snug">
                   {pista.text} <span className="text-lapis">{pista.enumeration}</span>
                 </p>
                 <Link
-                  href={`/pista/${pista.number}`}
+                  href={`/charada/${pista.number}`}
                   className="botao-primario inline-block min-w-48 px-6 py-3"
                 >
                   Decifrar
                 </Link>
                 <p className="mt-3 text-sm text-lapis">
-                  Pista #{String(pista.number).padStart(3, '0')} · {data} · por {pista.author}
+                  Charada #{String(pista.number).padStart(3, '0')} · {data} · por {pista.author}
                 </p>
               </>
             ) : (
               <p className="py-6 text-lapis">
-                A pista de hoje ainda não chegou. Volte daqui a pouco.
+                A charada de hoje ainda não chegou. Volte daqui a pouco.
               </p>
             )}
           </div>

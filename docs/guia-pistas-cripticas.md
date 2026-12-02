@@ -8,21 +8,22 @@ O jogo publica uma pista críptica por dia, com dicas progressivas, explicação
 
 ## Glossário
 
-| Termo         | Significado                                                          | No código                       |
-| ------------- | -------------------------------------------------------------------- | ------------------------------- |
-| Pista         | Frase que parece dizer uma coisa e, lida do jeito certo, diz outra   | `Clue` / `clues`                |
-| Resposta      | A palavra que resolve a pista                                        | `answer`, `answer_norm`         |
-| Enumeração    | Número de letras entre parênteses: (7), (6-5), (2,2,7)               | `enumeration`                   |
-| Definição     | Sinônimo ou descrição direta da resposta, sempre no começo ou no fim | `role: definition`              |
-| Matéria-prima | Palavras ou letras transformadas para montar a resposta (_fodder_)   | `role: fodder`                  |
-| Troca         | O que a matéria-prima vira: estrela → SOL                            | `becomes`                       |
-| Indicador     | Palavra que diz o que fazer com a matéria-prima                      | `role: indicator`               |
-| Ligação       | Palavrinha opcional entre definição e jogo de palavras               | `role: link`                    |
-| Superfície    | Como a frase soa à primeira vista                                    | —                               |
-| Tipo (truque) | A operação que monta a resposta (anagrama, composição…)              | `types[]`                       |
-| Ajuda         | Cada degrau da escada de dicas ou letra revelada                     | `hints_used + letters_revealed` |
-| Partida       | Uma tentativa de um jogador numa pista                               | `Play` / `plays`                |
-| Sequência     | Dias seguidos com a pista do dia resolvida                           | —                               |
+| Termo         | Significado                                                               | No código                       |
+| ------------- | ------------------------------------------------------------------------- | ------------------------------- |
+| Pista         | Frase que parece dizer uma coisa e, lida do jeito certo, diz outra        | `Clue` / `clues`                |
+| Charada       | Nome da pista na interface do jogo (o código e o banco seguem com `clue`) | —                               |
+| Resposta      | A palavra que resolve a pista                                             | `answer`, `answer_norm`         |
+| Enumeração    | Número de letras entre parênteses: (7), (6-5), (2,2,7)                    | `enumeration`                   |
+| Definição     | Sinônimo ou descrição direta da resposta, sempre no começo ou no fim      | `role: definition`              |
+| Matéria-prima | Palavras ou letras transformadas para montar a resposta (_fodder_)        | `role: fodder`                  |
+| Troca         | O que a matéria-prima vira: estrela → SOL                                 | `becomes`                       |
+| Indicador     | Palavra que diz o que fazer com a matéria-prima                           | `role: indicator`               |
+| Ligação       | Palavrinha opcional entre definição e jogo de palavras                    | `role: link`                    |
+| Superfície    | Como a frase soa à primeira vista                                         | —                               |
+| Tipo (truque) | A operação que monta a resposta (anagrama, composição…)                   | `types[]`                       |
+| Ajuda         | Cada degrau da escada de dicas ou letra revelada                          | `hints_used + letters_revealed` |
+| Partida       | Uma tentativa de um jogador numa pista                                    | `Play` / `plays`                |
+| Sequência     | Dias seguidos com a pista do dia resolvida                                | —                               |
 
 ## 1. A anatomia de uma pista
 
@@ -239,7 +240,7 @@ Na revisão, cada revisor anota se resolveu, quantas ajudas usou e o tempo. Se n
 
 ## 8. Banco inicial de pistas
 
-As 20 pistas para testar o formato. Estão completas, com marcações e dicas, em `packages/db/prisma/pistas-guia.ts` e entram no banco com `pnpm db:seed`.
+As 20 pistas para testar o formato. A carga inicial do banco usa outra lista, com 60 pistas: `packages/db/prisma/seed/pistas-iniciais.md`, que entra no banco com `pnpm db:seed`.
 
 | Pista                                                 | Resposta   | Tipo               | Nível | Explicação                          |
 | ----------------------------------------------------- | ---------- | ------------------ | ----- | ----------------------------------- |

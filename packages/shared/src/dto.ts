@@ -29,6 +29,8 @@ export interface ResultadoPartida {
   explanation: string;
   types: TipoPista[];
   stars: number;
+  /** As três dicas completas, para o "Jogar de novo" no navegador (a resposta já saiu). */
+  hints: ConteudoDica[];
 }
 
 export interface EstadoPartida {

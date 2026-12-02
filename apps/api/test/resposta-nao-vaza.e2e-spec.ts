@@ -48,6 +48,7 @@ describe('A resposta não vaza', () => {
     expect(fim.body.outcome).toBe('revealed');
     expect(fim.body.result.answer).toBeTruthy();
     expect(fim.body.result.stars).toBe(0);
+    expect(fim.body.result.hints).toHaveLength(3);
   });
 
   it('palpite com tamanho errado é recusado com 422', async () => {

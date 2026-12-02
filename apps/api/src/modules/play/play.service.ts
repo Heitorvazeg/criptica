@@ -176,6 +176,7 @@ export class PlayService {
             explanation: clue.explanation,
             types: z.array(tipoPistaSchema).parse(clue.types),
             stars: estrelas(play.outcome, play.hintsUsed, play.lettersRevealed),
+            hints: ([1, 2, 3] as const).map((d) => conteudoDica(clue, d)),
           }
         : null,
     };

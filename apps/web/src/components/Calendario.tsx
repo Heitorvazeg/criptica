@@ -124,7 +124,8 @@ export function Calendario() {
           const item = porDia.get(dia);
           const ehHoje = ehEsteMes && dia === hoje.getDate();
           const base = 'caixa aspect-[1/1.3] content-center gap-0.5 text-sm leading-none';
-          if (ehHoje)
+          // Hoje ainda não jogada: caixa tracejada. Depois de jogar, pinta como os outros dias.
+          if (ehHoje && !item?.outcome)
             return (
               <Link
                 key={dia}
@@ -141,7 +142,7 @@ export function Calendario() {
               href={`/charada/${item.number}`}
               title={`Charada #${String(item.number).padStart(3, '0')}${item.stars !== null ? ` · ${item.stars} ★` : ''}`}
               aria-label={`Dia ${dia}, ${item.outcome ? `${item.stars ?? 0} estrelas` : 'não jogada'}`}
-              className={`${base} ${cor(item)} transition-transform hover:-translate-y-0.5 hover:shadow-[0_2px_0_var(--color-grafite)]`}
+              className={`${base} ${cor(item)} ${ehHoje ? 'ring-3 ring-tinta-suave' : ''} transition-transform hover:-translate-y-0.5 hover:shadow-[0_2px_0_var(--color-grafite)]`}
             >
               {dia}
               <Estrelinhas item={item} />

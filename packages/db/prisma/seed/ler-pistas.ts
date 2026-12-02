@@ -115,10 +115,9 @@ function dicasAutomaticas(tipos: TipoPista[], annotations: Marcacao[]): TextosDi
   const trick = indicadores.length
     ? `${nomes}. ${juntar(indicadores)} ${indicadores.length > 1 ? 'são os indicadores' : 'é o indicador'}.`
     : `${nomes}. Sem indicador: as peças vêm uma depois da outra.`;
-  const pecas = annotations
-    .filter((a) => a.role === 'fodder')
-    .map((a) => (a.becomes ? `${a.span} → ${a.becomes}` : normalizar(a.span)));
-  return { trick, fodder: `Trabalhe com: ${pecas.join(' · ')}.` };
+  // Só as palavras: as trocas (becomes) entregariam a resposta. A API monta o mesmo texto.
+  const pecas = annotations.filter((a) => a.role === 'fodder').map((a) => `“${a.span}”`);
+  return { trick, fodder: `Trabalhe com: ${juntar(pecas)}.` };
 }
 
 export function lerPistas(markdown: string): PistaSeed[] {

@@ -7,11 +7,13 @@ import {
   type DegrauDica,
   type EstadoPartida,
   type PistaPublica,
+  type ResultadoPartida,
 } from '@criptica/shared';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ErroApi } from '@/lib/api-cliente';
+import { motorApi, motorLocal, type Motor } from '@/lib/motor';
 import { Caixas } from './Caixas';
 import { Icone } from './Logo';
 import { PistaGrifada, type Trecho } from './PistaGrifada';
@@ -85,7 +87,41 @@ function textoDaDica(d: ConteudoDica | undefined): React.ReactNode {
   return d.text;
 }
 
+/**
+ * Tela de jogo. Depois de terminar, "Jogar de novo" troca a API por um motor local
+ * (lib/motor.ts): a nova partida não é gravada e não vale estrelas.
+ */
 export function Jogo({ pista }: { pista: PistaPublica }) {
+  const [deNovo, setDeNovo] = useState<{ resultado: ResultadoPartida; rodada: number }>();
+  const motor = useMemo(
+    () => (deNovo ? motorLocal(pista, deNovo.resultado) : motorApi(pista)),
+    [pista, deNovo],
+  );
+  return (
+    <Partida
+      key={deNovo?.rodada ?? 0}
+      pista={pista}
+      motor={motor}
+      deNovo={!!deNovo}
+      onJogarDeNovo={(resultado) => {
+        setDeNovo((d) => ({ resultado, rodada: (d?.rodada ?? 0) + 1 }));
+        window.scrollTo({ top: 0 });
+      }}
+    />
+  );
+}
+
+function Partida({
+  pista,
+  motor,
+  deNovo,
+  onJogarDeNovo,
+}: {
+  pista: PistaPublica;
+  motor: Motor;
+  deNovo: boolean;
+  onJogarDeNovo: (r: ResultadoPartida) => void;
+}) {
   const [estado, setEstado] = useState<EstadoPartida | null>(null);
   const [letras, setLetras] = useState<string[]>([]);
   const [cursor, setCursor] = useState(0);
@@ -111,11 +147,22 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
   }, [painel]);
 
   const reveladas = useMemo(() => new Set(estado?.letters.map((l) => l.position)), [estado]);
-  const terminou = !!estado?.outcome;
+  // Partida de verdade terminada: acervo, dias recentes e perfil precisam buscar de novo
+  const queryClient = useQueryClient();
+  const fechou = !!estado?.outcome;
+  useEffect(() => {
+    if (!fechou || deNovo) return;
+    for (const chave of ['arquivo', 'recentes', 'perfil'])
+      void queryClient.invalidateQueries({ queryKey: [chave] });
+  }, [fechou, deNovo, queryClient]);
+
+  // Acertou: as caixas viram em cascata e só depois entra o resultado
+  const [acertou, setAcertou] = useState(false);
+  const terminou = !!estado?.outcome || acertou;
 
   // Cria ou retoma a partida (a API é a fonte da verdade)
   const inicio = useMutation({
-    mutationFn: () => api.iniciarPartida(pista.number),
+    mutationFn: () => motor.iniciar(),
     onSuccess: (e) => {
       setEstado(e);
       const base = Array<string>(e.length).fill('');
@@ -174,10 +221,13 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
   };
 
   const palpite = useMutation({
-    mutationFn: (guess: string) => api.palpitar(estado!.playId, guess),
+    mutationFn: (guess: string) => motor.palpitar(estado!.playId, guess),
     onSuccess: (r) => {
-      if (r.correct) setEstado(r.state);
-      else tremer('Ainda não. Tente outra leitura.');
+      if (r.correct) {
+        setAcertou(true);
+        setAviso(' ');
+        setTimeout(() => setEstado(r.state), letras.length * 90 + 800);
+      } else tremer('Ainda não. Tente outra leitura.');
     },
     onError: (e) => tremer(e instanceof ErroApi ? e.message : 'Não deu para conferir agora.'),
   });
@@ -190,7 +240,7 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
 
   // O painel fica aberto: a dica aparece no próprio cartão
   const dica = useMutation({
-    mutationFn: (step: DegrauDica) => api.pedirDica(estado!.playId, step),
+    mutationFn: (step: DegrauDica) => motor.dica(estado!.playId, step),
     onSuccess: (d) => {
       setEstado((e) =>
         e && !e.hints.some((h) => h.step === d.step)
@@ -201,7 +251,7 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
     },
   });
   const letra = useMutation({
-    mutationFn: () => api.pedirLetra(estado!.playId),
+    mutationFn: () => motor.letra(estado!.playId),
     onSuccess: (l) => {
       setEstado((e) => (e ? { ...e, letters: [...e.letters, l] } : e));
       setLetras((ls) => {
@@ -212,7 +262,7 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
     },
   });
   const revelar = useMutation({
-    mutationFn: () => api.revelar(estado!.playId),
+    mutationFn: () => motor.revelar(estado!.playId),
     onSuccess: (e) => setEstado(e),
   });
 
@@ -246,7 +296,10 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
   }
   if (!estado) return <p className="py-20 text-center text-lapis">Abrindo a charada…</p>;
 
-  if (estado.result) return <Resultado pista={pista} estado={estado} />;
+  if (estado.result)
+    return (
+      <Resultado pista={pista} estado={estado} deNovo={deNovo} onJogarDeNovo={onJogarDeNovo} />
+    );
 
   const ajudas = estado.hints.length + estado.letters.length;
   const agora = estrelas('solved', estado.hints.length, estado.letters.length);
@@ -256,6 +309,7 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
   return (
     <div className="flex min-h-[calc(100dvh-6rem)] flex-col">
       <Cabecalho pista={pista} />
+      {deNovo && <AvisoDeNovo />}
 
       <div className="pautado my-4 rounded-xl border border-linha bg-cartao px-4 py-3 text-[clamp(20px,5vw,24px)]">
         <PistaGrifada
@@ -269,7 +323,7 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
         letras={letras}
         reveladas={reveladas}
         cursor={cursor}
-        acertou={false}
+        acertou={acertou}
         treme={treme}
         onEscolher={(i) => !reveladas.has(i) && setCursor(i)}
       />
@@ -284,12 +338,21 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
         </div>
         <small className="text-lapis">
           {agora === 1 ? '1 estrela' : `${agora} estrelas`} se acertar agora
+          {deNovo ? ' (só de treino)' : ''}
           {ajudas > 0 ? ` · ${ajudas} ${ajudas === 1 ? 'ajuda' : 'ajudas'}` : ''}
         </small>
       </div>
 
       <p className="min-h-6 text-center text-sm text-lapis" aria-live="polite">
-        {aviso !== ' ' ? aviso : textoDaDica(ultima)}
+        {acertou ? (
+          <span className="grifo font-serif text-lg text-tinta" data-on="true">
+            Deu clique!
+          </span>
+        ) : aviso !== ' ' ? (
+          aviso
+        ) : (
+          textoDaDica(ultima)
+        )}
       </p>
 
       <div ref={areaDicas} className="relative mt-3 flex justify-center gap-2.5">
@@ -435,7 +498,32 @@ function Cabecalho({ pista }: { pista: PistaPublica }) {
   );
 }
 
-function Resultado({ pista, estado }: { pista: PistaPublica; estado: EstadoPartida }) {
+/** Faixa do modo "jogar de novo": deixa claro que nada é gravado. */
+function AvisoDeNovo() {
+  return (
+    <p className="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-tinta/50 bg-tinta-suave px-3 py-2 text-xs text-tinta">
+      <span aria-hidden className="text-base">
+        ↻
+      </span>
+      <span>
+        <b>Jogando de novo.</b> Fica só neste aparelho: não vale estrelas nem conta para a
+        sequência.
+      </span>
+    </p>
+  );
+}
+
+function Resultado({
+  pista,
+  estado,
+  deNovo,
+  onJogarDeNovo,
+}: {
+  pista: PistaPublica;
+  estado: EstadoPartida;
+  deNovo: boolean;
+  onJogarDeNovo: (r: ResultadoPartida) => void;
+}) {
   const r = estado.result!;
   const ajudas = estado.hints.length + estado.letters.length;
   const revelou = estado.outcome === 'revealed';
@@ -476,6 +564,7 @@ function Resultado({ pista, estado }: { pista: PistaPublica; estado: EstadoParti
   return (
     <div>
       <Cabecalho pista={pista} />
+      {deNovo && <AvisoDeNovo />}
       <h1 className="mt-6 font-serif text-3xl font-semibold text-tinta">
         {revelou ? (
           `Essa era ${r.answer}`
@@ -524,10 +613,26 @@ function Resultado({ pista, estado }: { pista: PistaPublica; estado: EstadoParti
         </div>
       )}
 
-      <button type="button" onClick={compartilhar} className="botao-primario mt-4 w-full py-3">
-        Compartilhar
+      {!deNovo && (
+        <>
+          <button type="button" onClick={compartilhar} className="botao-primario mt-4 w-full py-3">
+            Compartilhar
+          </button>
+          <p className="mt-2 text-center text-sm text-lapis">{copiado || ' '}</p>
+        </>
+      )}
+      <button
+        type="button"
+        onClick={() => onJogarDeNovo(r)}
+        className={`${deNovo ? 'botao-primario mt-4' : 'botao-secundario'} w-full py-3`}
+      >
+        Jogar de novo
       </button>
-      <p className="mt-2 text-center text-sm text-lapis">{copiado || ' '}</p>
+      <p className="mt-2 text-center text-xs text-lapis">
+        {deNovo
+          ? 'Sua partida de verdade continua guardada como estava.'
+          : 'Só neste aparelho: não vale estrelas nem conta para a sequência.'}
+      </p>
     </div>
   );
 }

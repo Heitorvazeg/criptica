@@ -106,12 +106,12 @@ const PECAS: { papel: Papel; nome: string; texto: string }[] = [
     papel: 'fodder',
     nome: 'Matéria-prima',
     texto:
-      'As palavras que você transforma para montar a resposta. Aqui, "Roda" vira GIRA (do verbo rodar) e "estrela" vira SOL.',
+      'As palavras que você transforma para montar a resposta. Aqui, "roda" vira GIRA (do verbo rodar) e "a estrela" vira SOL.',
   },
   {
     papel: 'indicator',
     nome: 'Indicador',
-    texto: 'A palavra que diz o que fazer com a matéria-prima. O "e" manda juntar as partes.',
+    texto: 'A palavra que diz o que fazer com a matéria-prima. O "com" manda juntar as partes.',
   },
   {
     papel: 'link',
@@ -211,13 +211,13 @@ function Anatomia() {
             <span className="text-xs font-semibold uppercase tracking-wider text-lapis">
               Pela definição
             </span>
-            <p className="mt-1">&quot;a flor amarela&quot; → um girassol?</p>
+            <p className="mt-1">&quot;Flor amarela&quot; → um girassol?</p>
           </div>
           <div className="rounded-xl bg-mat/55 p-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-lapis">
               Pelo jogo de palavras
             </span>
-            <p className="mt-1">Roda → GIRA · estrela → SOL · &quot;e&quot; junta</p>
+            <p className="mt-1">roda → GIRA · a estrela → SOL · &quot;com&quot; junta</p>
           </div>
         </div>
         <div
@@ -524,9 +524,11 @@ function Treino() {
             <p className="font-serif text-xl text-tinta">
               <span className="grifo" data-on="true">
                 Deu clique!
-              </span>{' '}
-              {t.resposta}
+              </span>
             </p>
+            <div className="mt-2">
+              <Caixinhas palavra={t.resposta} virada />
+            </div>
             <p className="mt-1 text-sm">{t.explicacao}</p>
             <button
               type="button"
@@ -592,7 +594,7 @@ function DicasEstrelas() {
           [
             'bg-mat/55',
             'Matéria-prima',
-            'Grifa o que transformar e mostra as trocas. Quase entrega.',
+            'Grifa as palavras que você vai transformar. O resto é com você.',
           ],
         ].map(([cor, nome, texto]) => (
           <div key={nome} className={`rounded-xl p-3 ${cor}`}>

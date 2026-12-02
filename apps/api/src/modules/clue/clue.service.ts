@@ -37,7 +37,7 @@ export class ClueService {
     return paraPublica(await this.publicada(numero));
   }
 
-  /** Pistas do mês publicadas até ontem, com as estrelas do jogador. */
+  /** Charadas do mês publicadas até hoje (inclusive), com as estrelas do jogador. */
   async arquivo(mes: string, playerId: string): Promise<ItemArquivo[]> {
     const [ano, m] = mes.split('-').map(Number) as [number, number];
     const inicio = new Date(Date.UTC(ano, m - 1, 1));
@@ -46,7 +46,7 @@ export class ClueService {
     const clues = await this.prisma.clue.findMany({
       where: {
         status: 'scheduled',
-        publishDate: { gte: inicio, lt: fim < hoje ? fim : hoje },
+        publishDate: { gte: inicio, lt: fim, lte: hoje },
       },
       orderBy: { publishDate: 'asc' },
       include: {

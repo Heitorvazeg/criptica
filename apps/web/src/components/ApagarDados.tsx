@@ -21,7 +21,10 @@ export function ApagarDados() {
   };
 
   return (
-    <section className="mt-8 rounded-xl border border-linha bg-cartao p-4 text-sm">
+    <section
+      id="dados"
+      className="mt-8 scroll-mt-6 rounded-xl border border-linha bg-cartao p-4 text-sm"
+    >
       <h2 className="font-semibold">Seus dados</h2>
       <p className="mt-1 text-lapis">
         Guardamos só suas partidas e palpites, ligados a um código anônimo deste aparelho.
@@ -29,7 +32,7 @@ export function ApagarDados() {
       {estado === 'parado' && (
         <button
           type="button"
-          className="mt-3 text-tinta underline"
+          className="mt-3 text-tinta underline transition-colors hover:text-tinta-forte"
           onClick={() => setEstado('confirmar')}
         >
           Apagar meus dados
@@ -38,7 +41,11 @@ export function ApagarDados() {
       {estado === 'confirmar' && (
         <p className="mt-3">
           Isso apaga sua sequência e seu histórico.{' '}
-          <button type="button" className="font-semibold text-tinta underline" onClick={apagar}>
+          <button
+            type="button"
+            className="font-semibold text-tinta underline transition-colors hover:text-[#a33a3a]"
+            onClick={apagar}
+          >
             Apagar mesmo
           </button>
         </p>

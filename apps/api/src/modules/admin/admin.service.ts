@@ -1,6 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { CodigosErro, FUSO_JOGO, normalizar, type PistaEntrada } from '@criptica/shared';
+import {
+  CodigosErro,
+  FUSO_JOGO,
+  normalizar,
+  RESPOSTAS_DE_ENSINO,
+  type PistaEntrada,
+} from '@criptica/shared';
 import { dataDeHoje, paraData } from '../../common/utils/datas';
 import { PrismaService } from '../../database/prisma.service';
 import { AppException } from '../../common/errors/app.exception';
@@ -36,6 +42,12 @@ export class AdminService {
 
   /** answer_norm é sempre gravada aqui, com normalizar(), nunca à mão. */
   private paraBanco(e: PistaEntrada) {
+    // O Como jogar mostra a resposta das charadas de ensino: elas não podem ir para o jogo
+    if (RESPOSTAS_DE_ENSINO.includes(normalizar(e.answer)))
+      throw AppException.regra(
+        CodigosErro.RESPOSTA_DE_ENSINO,
+        'Essa resposta é usada numa charada de ensino do Como jogar. Escolha outra resposta.',
+      );
     return {
       number: e.number,
       publishDate: e.publishDate ? paraData(e.publishDate) : null,

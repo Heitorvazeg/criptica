@@ -11,7 +11,10 @@ const config: NextConfig = {
   eslint: { ignoreDuringBuilds: true },
   // Na interface a pista se chama charada; links antigos continuam funcionando
   async redirects() {
-    return [{ source: '/pista/:numero', destination: '/charada/:numero', permanent: true }];
+    return [
+      { source: '/pista/:numero', destination: '/charada/:numero', permanent: true },
+      { source: '/arquivo', destination: '/acervo', permanent: true },
+    ];
   },
 };
 

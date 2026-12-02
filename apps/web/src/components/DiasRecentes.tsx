@@ -11,10 +11,14 @@ function mes(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-/** Sequência: dias seguidos resolvidos, contando para trás a partir de ontem. */
-function sequencia(itens: ItemArquivo[]): number {
-  let n = 0;
-  for (const it of [...itens].reverse()) {
+/**
+ * Sequência: dias seguidos resolvidos, contando para trás. A charada de hoje soma se já foi
+ * resolvida; ainda não jogada, não quebra a sequência.
+ */
+function sequencia(passados: ItemArquivo[], deHoje: ItemArquivo | undefined): number {
+  let n = deHoje?.outcome === 'solved' ? 1 : 0;
+  if (deHoje?.outcome === 'revealed') return 0;
+  for (const it of [...passados].reverse()) {
     if (it.outcome === 'solved') n++;
     else break;
   }
@@ -38,9 +42,13 @@ export function DiasRecentes() {
     queryKey: ['recentes', mes(agora)],
     queryFn: async () => [...(await api.arquivo(mes(antes))), ...(await api.arquivo(mes(agora)))],
   });
+  const hojeIso = `${mes(agora)}-${String(agora.getDate()).padStart(2, '0')}`;
   const itens = data ?? [];
-  const ultimos = itens.slice(-4).reverse();
-  const seq = sequencia(itens);
+  const deHoje = itens.find((it) => it.publishDate === hojeIso);
+  const passados = itens.filter((it) => it.publishDate < hojeIso);
+  const ultimos = passados.slice(-4).reverse();
+  const seq = sequencia(passados, deHoje);
+  const estrelasHoje = deHoje?.outcome ? (deHoje.stars ?? 0) : null;
 
   return (
     <>
@@ -54,9 +62,21 @@ export function DiasRecentes() {
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         <Link
           href="/"
-          className="flex flex-col items-center gap-1.5 rounded-xl border border-linha bg-cartao py-3 text-sm font-semibold outline-2 -outline-offset-2 outline-tinta"
+          className="flex flex-col items-center gap-1.5 cartao-link rounded-xl py-3 text-sm font-semibold outline-2 -outline-offset-2 outline-tinta"
         >
-          <span className="caixa h-8 w-7 border-dashed border-tinta text-xs text-tinta">?</span>Hoje
+          {estrelasHoje === null ? (
+            <span className="caixa h-8 w-7 border-dashed border-tinta text-xs text-tinta">?</span>
+          ) : (
+            <span className={`caixa h-8 w-7 text-xs ${fundo(estrelasHoje)}`}>
+              {agora.getDate()}
+            </span>
+          )}
+          Hoje
+          {estrelasHoje !== null && (
+            <span className="text-[10px] tracking-wider text-tinta">
+              {'★'.repeat(estrelasHoje) + '☆'.repeat(3 - estrelasHoje)}
+            </span>
+          )}
         </Link>
         {ultimos.map((it) => {
           const d = new Date(`${it.publishDate}T12:00:00`);
@@ -64,7 +84,7 @@ export function DiasRecentes() {
             <Link
               key={it.number}
               href={`/charada/${it.number}`}
-              className="flex flex-col items-center gap-1.5 rounded-xl border border-linha bg-cartao py-3 text-sm font-semibold"
+              className="flex flex-col items-center gap-1.5 cartao-link rounded-xl py-3 text-sm font-semibold"
             >
               <span className={`caixa h-8 w-7 text-xs ${fundo(it.stars)}`}>{d.getDate()}</span>
               {DIA[d.getDay()]}
@@ -75,8 +95,8 @@ export function DiasRecentes() {
           );
         })}
         <Link
-          href="/arquivo"
-          className="flex flex-col items-center gap-1.5 rounded-xl border border-linha bg-cartao py-3 text-sm font-semibold"
+          href="/acervo"
+          className="flex flex-col items-center gap-1.5 cartao-link rounded-xl py-3 text-sm font-semibold"
         >
           <span className="caixa h-8 w-7 border-grafite text-xs">···</span>Ver todas
         </Link>

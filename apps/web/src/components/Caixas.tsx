@@ -38,6 +38,7 @@ export function Caixas({
               l ? 'border-grafite' : '',
               dada ? 'border-dashed border-tinta text-tinta' : '',
               atual ? 'border-tinta ring-3 ring-tinta-suave' : '',
+              dada || acertou ? 'cursor-default' : 'transition-colors hover:border-tinta',
               acertou ? 'virada' : '',
             ].join(' ')}
             style={acertou ? { animationDelay: `${i * 90}ms` } : undefined}

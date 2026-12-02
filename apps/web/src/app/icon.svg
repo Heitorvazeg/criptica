@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ícone da CRÍPTICA: a caixa do Í, grifada (mesmo desenho do componente Icone) -->
+  <rect x="9" y="4" width="46" height="56" rx="9" fill="#fff" stroke="#1f1d24" stroke-width="4"/>
+  <rect x="3" y="31" width="58" height="13" rx="3" fill="#fbc88e" transform="rotate(-5 32 37)"/>
+  <text x="32" y="47" text-anchor="middle" font-family="Fira Sans, Helvetica, Arial, sans-serif" font-weight="700" font-size="34" fill="#1f1d24">Í</text>
+</svg>

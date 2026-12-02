@@ -6,6 +6,8 @@ export const CodigosErro = {
   // Pistas
   PISTA_NAO_ENCONTRADA: 'PISTA_NAO_ENCONTRADA',
   SEM_PISTA_HOJE: 'SEM_PISTA_HOJE',
+  /** A resposta é usada numa charada de ensino (Como jogar), que mostra a resposta. */
+  RESPOSTA_DE_ENSINO: 'RESPOSTA_DE_ENSINO',
 
   // Partidas
   JOGADOR_INVALIDO: 'JOGADOR_INVALIDO',

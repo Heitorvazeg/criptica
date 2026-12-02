@@ -42,7 +42,7 @@ export class PlayController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body(new ZodPipe(pedirDicaSchema)) body: PedirDica,
   ) {
-    return this.plays.dica(id, playerId, body.kind);
+    return this.plays.dica(id, playerId, body.kind, body.step);
   }
 
   /** 30 palpites por minuto por jogador e por IP: impede força bruta na resposta. */

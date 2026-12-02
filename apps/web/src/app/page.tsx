@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import { TREINOS } from '@criptica/shared';
 import { DiasRecentes } from '@/components/DiasRecentes';
-import { Icone } from '@/components/Logo';
-import { Rodape } from '@/components/Rodape';
+import { PistaGrifada } from '@/components/PistaGrifada';
+import { Topo } from '@/components/Topo';
 import { pistaDeHoje } from '@/lib/api-servidor';
 
 // Renderiza a cada requisição (nada pré-renderizado no build, quando a API ainda não existe).
@@ -23,14 +24,18 @@ export default async function Inicio() {
     <>
       <section className="border-b border-linha bg-[repeating-linear-gradient(to_bottom,transparent_0_31px,var(--color-pauta)_31px_32px)] bg-[color-mix(in_srgb,var(--color-papel)_70%,var(--color-tinta-suave))] px-4 pb-8 pt-5">
         <div className="mx-auto max-w-xl">
-          <header className="mb-6 flex items-center justify-between">
-            <Link href="/como-jogar" className="text-sm font-semibold">
-              <span className="grifo" data-on="true">
-                Como jogar
-              </span>
-            </Link>
-            <Icone />
-          </header>
+          <div className="mb-6">
+            <Topo>
+              <Link
+                href="/como-jogar"
+                className="text-sm font-semibold transition-colors hover:text-tinta"
+              >
+                <span className="grifo" data-on="true">
+                  Como jogar
+                </span>
+              </Link>
+            </Topo>
+          </div>
 
           <div className="rounded-2xl rounded-tr-none border border-linha bg-cartao px-5 pb-5 pt-6 text-center shadow-sm">
             <h1 className="mb-3 font-serif text-2xl font-semibold">Charada de hoje</h1>
@@ -41,7 +46,7 @@ export default async function Inicio() {
                 </p>
                 <Link
                   href={`/charada/${pista.number}`}
-                  className="inline-block min-w-48 rounded-xl bg-tinta px-6 py-3 font-semibold text-white"
+                  className="botao-primario inline-block min-w-48 px-6 py-3"
                 >
                   Decifrar
                 </Link>
@@ -62,29 +67,18 @@ export default async function Inicio() {
 
       <main className="mx-auto max-w-xl px-4 pt-6">
         <h2 className="mb-3 font-semibold">Para hoje</h2>
-        <Link
-          href="/como-jogar"
-          className="flex gap-3.5 rounded-xl border border-linha bg-cartao p-4"
-        >
+        <Link href="/como-jogar#treino" className="cartao-link flex gap-3.5 rounded-xl p-4">
           <span className="caixa size-8 shrink-0 border-grafite text-sm">?</span>
           <span>
             <span className="block text-xs text-lapis">Como jogar · aprenda o anagrama</span>
-            <span className="font-serif text-lg">
-              <span className="grifo" data-role="fodder" data-on="true">
-                Amor
-              </span>{' '}
-              <span className="grifo" data-role="indicator" data-on="true">
-                bagunçado
-              </span>{' '}
-              na{' '}
-              <span className="grifo" data-role="definition" data-on="true">
-                capital italiana
-              </span>{' '}
-              (4)
-            </span>
+            <PistaGrifada
+              className="text-lg"
+              texto={TREINOS[0]!.texto}
+              enumeracao={TREINOS[0]!.enumeracao}
+              trechos={TREINOS[0]!.trechos}
+            />
           </span>
         </Link>
-        <Rodape ativo="/" />
       </main>
     </>
   );

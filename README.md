@@ -1,4 +1,4 @@
-# CRÍPTICA (nome provisório)
+# Críptica
 
 Jogo diário de pistas crípticas em português: uma pista por dia, dicas progressivas, explicação no final e arquivo das pistas anteriores.
 

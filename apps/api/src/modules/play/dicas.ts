@@ -14,6 +14,11 @@ interface PistaComDicas {
   types: string[];
 }
 
+/** "a", "a e b", "a, b e c". */
+function juntar(itens: string[]): string {
+  return itens.length < 2 ? (itens[0] ?? '') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`;
+}
+
 export function lerMarcacoes(clue: { annotations: unknown }): Marcacao[] {
   return z.array(marcacaoSchema).parse(clue.annotations);
 }
@@ -41,13 +46,14 @@ export function conteudoDica(clue: PistaComDicas, degrau: 1 | 2 | 3): ConteudoDi
         types: z.array(tipoPistaSchema).parse(clue.types),
         text: textos.trick,
       };
-    case 3:
+    case 3: {
+      // Só as palavras de trabalho: as trocas ("tom → COR") entregariam a resposta.
+      const pecas = com('fodder').map((m) => m.span);
       return {
         step: 3,
-        spans: com('fodder').map((m) =>
-          m.becomes ? { span: m.span, becomes: m.becomes } : { span: m.span },
-        ),
-        text: textos.fodder,
+        spans: pecas.map((span) => ({ span })),
+        text: pecas.length ? `Trabalhe com: ${juntar(pecas.map((p) => `“${p}”`))}.` : textos.fodder,
       };
+    }
   }
 }

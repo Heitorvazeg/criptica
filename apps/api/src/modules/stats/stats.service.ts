@@ -1,10 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { CodigosErro, FUSO_JOGO, type EstatisticasDia } from '@criptica/shared';
+import {
+  CodigosErro,
+  FUSO_JOGO,
+  hoje,
+  type EstatisticasDia,
+  type EstatisticasJogador,
+} from '@criptica/shared';
 import { ClueService } from '../clue/clue.service';
 import { dataDeHoje, somarDias } from '../../common/utils/datas';
 import { PrismaService } from '../../database/prisma.service';
 import { AppException } from '../../common/errors/app.exception';
+import { montarPerfil } from './perfil';
 
 interface Agregado {
   players: number;
@@ -23,6 +30,35 @@ export class StatsService {
     private readonly prisma: PrismaService,
     private readonly clues: ClueService,
   ) {}
+
+  /** Perfil agregado do jogador (anônimo ou com conta). Uma partida por pista: o volume é pequeno. */
+  async perfil(playerId: string): Promise<EstatisticasJogador> {
+    const partidas = await this.prisma.play.findMany({
+      where: { playerId },
+      select: {
+        outcome: true,
+        hintsUsed: true,
+        hintSteps: true,
+        lettersRevealed: true,
+        wrongGuesses: true,
+        durationMs: true,
+        fromArchive: true,
+        startedAt: true,
+        finishedAt: true,
+        clue: {
+          select: {
+            number: true,
+            publishDate: true,
+            text: true,
+            enumeration: true,
+            types: true,
+            difficulty: true,
+          },
+        },
+      },
+    });
+    return montarPerfil(partidas, hoje());
+  }
 
   /** Estatísticas do dia, só para quem já terminou a partida. */
   async doJogador(numero: number, playerId: string): Promise<EstatisticasDia> {

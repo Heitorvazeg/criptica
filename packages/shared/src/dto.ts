@@ -63,3 +63,46 @@ export interface EstatisticasDia {
   topWrong: { guess: string; count: number }[];
   refreshedAt: string;
 }
+
+/** Desempenho do jogador em um recorte (tipo de truque ou nível). */
+export interface DesempenhoRecorte {
+  played: number;
+  solved: number;
+  /** Resolvidas sem nenhuma ajuda. */
+  clean: number;
+  /** Média de estrelas nas partidas terminadas. */
+  avgStars: number;
+}
+
+/** Perfil do jogador: tudo o que ele já jogou, agregado (GET /v1/players/me/stats). */
+export interface EstatisticasJogador {
+  /** Partidas terminadas (resolvidas ou reveladas). */
+  played: number;
+  solved: number;
+  revealed: number;
+  /** Partidas abertas que ainda não terminaram. */
+  open: number;
+  totalStars: number;
+  stars: Record<'0' | '1' | '2' | '3', number>;
+  /** Média de ajudas nas resolvidas. */
+  avgHelps: number | null;
+  medianMs: number | null;
+  fastestMs: number | null;
+  wrongGuesses: number;
+  streak: { current: number; best: number };
+  /** Em quantas partidas cada dica foi aberta. */
+  hintUsage: { definition: number; trick: number; fodder: number; letters: number };
+  byType: (DesempenhoRecorte & { type: TipoPista })[];
+  byDifficulty: (DesempenhoRecorte & { difficulty: number })[];
+  recent: {
+    number: number;
+    publishDate: string;
+    text: string;
+    enumeration: string;
+    outcome: 'solved' | 'revealed';
+    stars: number;
+    types: TipoPista[];
+    durationMs: number | null;
+  }[];
+  firstPlayedAt: string | null;
+}

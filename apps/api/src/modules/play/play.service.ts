@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type { Clue, Play } from '@criptica/db';
 import {
-  DEGRAUS_DICA,
   estrelas,
   hoje,
   normalizar,
   tipoPistaSchema,
   type ConteudoDica,
+  type DegrauDica,
   type EstadoPartida,
   type LetraRevelada,
   type RespostaPalpite,
@@ -53,14 +53,20 @@ export class PlayService {
     playId: string,
     playerId: string,
     tipo: 'step' | 'letter',
+    degrau?: DegrauDica,
   ): Promise<ConteudoDica | LetraRevelada> {
     const play = await this.carregarAberta(playId, playerId);
     if (tipo === 'step') {
-      if (play.hintsUsed >= DEGRAUS_DICA)
-        throw AppException.conflito(CodigosErro.SEM_MAIS_DICAS, 'Não há mais degraus');
-      const degrau = (play.hintsUsed + 1) as 1 | 2 | 3;
-      await this.prisma.play.update({ where: { id: play.id }, data: { hintsUsed: degrau } });
-      return conteudoDica(play.clue, degrau);
+      const abertas = new Set(play.hintSteps);
+      const escolhido = degrau ?? ([1, 2, 3] as const).find((d) => !abertas.has(d));
+      if (!escolhido)
+        throw AppException.conflito(CodigosErro.SEM_MAIS_DICAS, 'Todas as dicas já foram abertas');
+      // Condicional: dois cliques na mesma dica contam uma ajuda só
+      await this.prisma.play.updateMany({
+        where: { id: play.id, NOT: { hintSteps: { has: escolhido } } },
+        data: { hintSteps: { push: escolhido }, hintsUsed: { increment: 1 } },
+      });
+      return conteudoDica(play.clue, escolhido);
     }
     const posicao = play.lettersRevealed;
     if (posicao >= play.clue.answerNorm.length)
@@ -146,7 +152,9 @@ export class PlayService {
   private estado(play: PartidaComPista): EstadoPartida {
     const { clue } = play;
     const hints: ConteudoDica[] = [];
-    for (let d = 1; d <= play.hintsUsed; d++) hints.push(conteudoDica(clue, d as 1 | 2 | 3));
+    // Sempre na ordem 1, 2, 3, qualquer que tenha sido a ordem de abertura
+    for (const d of [1, 2, 3] as const)
+      if (play.hintSteps.includes(d)) hints.push(conteudoDica(clue, d));
     const letters: LetraRevelada[] = [];
     for (let p = 0; p < play.lettersRevealed; p++)
       letters.push({ position: p, letter: clue.answerNorm[p]! });

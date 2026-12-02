@@ -117,7 +117,10 @@ model Play {
   finishedAt      DateTime?    @map("finished_at")
   /// Nulo enquanto a partida está aberta (ou abandonada, depois que o dia acaba).
   outcome         PlayOutcome?
+  /// Quantas dicas foram abertas (= tamanho de hintSteps). Mantido para as estatísticas.
   hintsUsed       Int          @default(0) @map("hints_used") @db.SmallInt
+  /// Quais dicas foram abertas (1 definição, 2 truque, 3 matéria-prima), em qualquer ordem.
+  hintSteps       Int[]        @default([]) @map("hint_steps") @db.SmallInt
   lettersRevealed Int          @default(0) @map("letters_revealed") @db.SmallInt
   wrongGuesses    Int          @default(0) @map("wrong_guesses")
   durationMs      Int?         @map("duration_ms")

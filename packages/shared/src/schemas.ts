@@ -80,7 +80,14 @@ export const playerIdSchema = z.string().uuid();
 export const criarPartidaSchema = z.object({ clueNumber: z.number().int().positive() });
 export type CriarPartida = z.infer<typeof criarPartidaSchema>;
 
-export const pedirDicaSchema = z.object({ kind: z.enum(['step', 'letter']) });
+export const degrauDicaSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+export type DegrauDica = z.infer<typeof degrauDicaSchema>;
+
+/** `step` escolhe a dica (qualquer ordem); sem ele, abre a primeira ainda fechada. */
+export const pedirDicaSchema = z.object({
+  kind: z.enum(['step', 'letter']),
+  step: degrauDicaSchema.optional(),
+});
 export type PedirDica = z.infer<typeof pedirDicaSchema>;
 
 export const palpiteSchema = z.object({ guess: z.string().min(1).max(60) });

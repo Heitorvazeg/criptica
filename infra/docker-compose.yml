@@ -26,7 +26,7 @@ services:
       timeout: 3s
       retries: 10
 
-  # Roda uma vez a cada subida e sai: migrations e, se SEED=true, as 20 pistas do guia
+  # Roda uma vez a cada subida e sai: migrations e, se SEED=true, a carga inicial (só com banco vazio)
   migrate:
     build:
       context: ..
@@ -35,6 +35,10 @@ services:
     environment:
       DATABASE_URL: *db-url
       SEED: ${SEED:-true}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_PLAYER_EMAIL: ${SEED_PLAYER_EMAIL:-}
+      SEED_PLAYER_PASSWORD: ${SEED_PLAYER_PASSWORD:-}
     depends_on:
       postgres:
         condition: service_healthy

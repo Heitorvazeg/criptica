@@ -16,7 +16,7 @@ i=0; until curl -sf -o /dev/null "$BASE/health"; do i=$((i + 1)); [ $i -gt 30 ] 
 espera 200 /health
 espera 200 /v1/clues/today
 espera 200 /
-espera 200 /pista/1
+espera 200 /charada/1
 espera 200 /docs
 espera 404 /v1/admin/clues   # admin da API não sai pelo Caddy
 espera 401 /admin            # painel exige senha
@@ -27,11 +27,11 @@ espera 200 /_manutencao/fontes/literata-latin-400-normal.woff2
 # a resposta não vaza na pista do dia
 if curl -s "$BASE/v1/clues/today" | grep -qiE '"answer|answerNorm|explanation'; then
   echo "FALHA: /v1/clues/today expõe a resposta"; falhas=$((falhas + 1))
-else echo "ok   pista do dia sem resposta"; fi
+else echo "ok   charada do dia sem resposta"; fi
 
 # a home mostra a pista do dia (renderizada no servidor, via rede interna)
 texto=$(curl -s "$BASE/v1/clues/today" | sed -n 's/.*"text":"\([^"]*\)".*/\1/p')
-if [ -n "$texto" ] && curl -s "$BASE/" | grep -qF "$texto"; then echo "ok   home mostra a pista do dia"
-else echo "FALHA: home não mostra a pista do dia"; falhas=$((falhas + 1)); fi
+if [ -n "$texto" ] && curl -s "$BASE/" | grep -qF "$texto"; then echo "ok   home mostra a charada do dia"
+else echo "FALHA: home não mostra a charada do dia"; falhas=$((falhas + 1)); fi
 
 [ $falhas -eq 0 ] && echo "Tudo certo." || { echo "$falhas falha(s)."; exit 1; }

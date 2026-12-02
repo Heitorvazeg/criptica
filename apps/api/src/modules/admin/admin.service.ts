@@ -21,7 +21,7 @@ export class AdminService {
   async buscar(numero: number) {
     const clue = await this.prisma.clue.findUnique({ where: { number: numero } });
     if (!clue)
-      throw AppException.naoEncontrado(CodigosErro.PISTA_NAO_ENCONTRADA, 'Pista não encontrada');
+      throw AppException.naoEncontrado(CodigosErro.PISTA_NAO_ENCONTRADA, 'Charada não encontrada');
     return clue;
   }
 

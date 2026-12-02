@@ -1,0 +1,32 @@
+' Estilo compartilhado dos diagramas: tokens da identidade visual (apps/web/src/app/globals.css)
+!$papel = "#FBF8F3"
+!$cartao = "#FFFFFF"
+!$tinta = "#6A3D9E"
+!$tintaSuave = "#EFE8F7"
+!$grafite = "#1F1D24"
+!$lapis = "#6B6773"
+!$linha = "#E4E0EA"
+!$def = "#CFE0FB"
+!$ind = "#FDD9B5"
+!$mat = "#CFEED3"
+!$lig = "#E9E9EC"
+!$marca = "#FBC88E"
+
+skinparam backgroundColor $papel
+skinparam defaultFontName "Fira Sans"
+skinparam defaultFontColor $grafite
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam ArrowColor $lapis
+skinparam ArrowFontColor $lapis
+skinparam ArrowFontSize 11
+skinparam TitleFontName "Literata"
+skinparam TitleFontSize 22
+skinparam TitleFontColor $grafite
+skinparam LegendBackgroundColor $cartao
+skinparam LegendBorderColor $linha
+skinparam LegendFontSize 11
+skinparam NoteBackgroundColor $tintaSuave
+skinparam NoteBorderColor $linha
+skinparam NoteFontSize 11

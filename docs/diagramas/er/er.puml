@@ -1,0 +1,158 @@
+@startuml er
+!include ../_estilo/criptica.puml
+
+title Críptica · modelo de dados (Postgres)
+
+hide circle
+hide methods
+skinparam linetype ortho
+skinparam ClassBackgroundColor $cartao
+skinparam ClassBorderColor $tinta
+skinparam ClassHeaderBackgroundColor $tintaSuave
+skinparam ClassFontStyle bold
+skinparam ClassAttributeFontSize 12
+skinparam EnumBackgroundColor $ind
+skinparam EnumBorderColor $lapis
+
+!define PK(x) <b><color:$tinta>PK</color> x</b>
+!define FK(x) <color:$lapis>FK</color> x
+!define UQ(x) <u>x</u>
+
+entity "users" as users {
+  PK(id) : uuid
+  --
+  name : text
+  UQ(email) : text <i>(minúsculas)</i>
+  password_hash : text
+  role : Role = player
+  active : boolean = true
+  credential_version : int = 1
+  created_at : timestamptz
+  last_login_at : timestamptz?
+}
+
+entity "sessions" as sessions {
+  PK(id) : uuid
+  --
+  FK(user_id) : uuid
+  UQ(token_hash) : text <i>(SHA-256)</i>
+  credential_version : int
+  created_at : timestamptz
+  last_used_at : timestamptz
+  expires_at : timestamptz
+  revoked_at : timestamptz?
+}
+
+entity "players" as players {
+  PK(id) : uuid <i>(gerado no navegador)</i>
+  --
+  <color:$lapis>FK</color> <u>user_id</u> : uuid?
+  created_at : timestamptz
+  last_seen_at : timestamptz
+}
+
+entity "clues" as clues {
+  PK(id) : serial
+  --
+  UQ(number) : int
+  UQ(publish_date) : date?
+  text : text
+  enumeration : text
+  answer : text
+  answer_norm : text
+  types : text[]
+  difficulty : smallint <i>(1–3)</i>
+  annotations : jsonb
+  hints : jsonb
+  explanation : text
+  status : ClueStatus = draft
+  author : text
+  created_at : timestamptz
+}
+
+entity "plays" as plays {
+  PK(id) : uuid
+  --
+  FK(player_id) : uuid
+  FK(clue_id) : int
+  started_at : timestamptz
+  finished_at : timestamptz?
+  outcome : PlayOutcome?
+  hints_used : smallint = 0
+  letters_revealed : smallint = 0
+  wrong_guesses : int = 0
+  duration_ms : int?
+  from_archive : boolean = false
+  ..
+  <u>único (player_id, clue_id)</u>
+}
+
+entity "guesses" as guesses {
+  PK(id) : bigserial
+  --
+  FK(play_id) : uuid
+  guess_norm : text
+  created_at : timestamptz
+}
+
+entity "clue_daily_stats" as stats {
+  <b><color:$tinta>PK</color></b> <color:$lapis>FK</color> <b>clue_id</b> : int
+  --
+  players : int
+  solved : int
+  revealed : int
+  avg_hints : float?
+  median_ms : int?
+  stars : jsonb
+  top_wrong : jsonb
+  refreshed_at : timestamptz
+}
+
+enum Role {
+  player
+  admin
+}
+
+enum ClueStatus {
+  draft
+  review
+  approved
+  scheduled
+}
+
+enum PlayOutcome {
+  solved
+  revealed
+}
+
+users ||--o{ sessions : "tem\n(cascade)"
+users |o--o| players : "dono de\n(set null)"
+players ||--o{ plays : "joga\n(cascade)"
+clues ||--o{ plays : "é jogada em"
+plays ||--o{ guesses : "palpites errados\n(cascade)"
+clues ||--o| stats : "resumo do dia\n(cascade)"
+
+users .. Role
+clues .. ClueStatus
+plays .. PlayOutcome
+
+note right of clues
+  "Publicada" não é status:
+  publish_date <= hoje (fuso do jogo).
+  answer_norm vem de normalizar()
+  do pacote shared.
+end note
+
+note bottom of plays
+  Índices: (clue_id, outcome)
+  e (player_id, started_at).
+  outcome nulo = partida aberta
+  ou abandonada.
+end note
+
+note left of players
+  Jogar não exige conta:
+  o player nasce anônimo e
+  pode ser ligado a um user.
+end note
+@enduml

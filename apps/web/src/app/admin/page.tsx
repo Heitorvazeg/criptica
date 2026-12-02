@@ -34,14 +34,14 @@ export default async function Admin() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
-      <h1 className="font-serif text-3xl">Pistas</h1>
+      <h1 className="font-serif text-3xl">Charadas</h1>
       {erro && <p className="mt-2 text-lapis">{erro}</p>}
       <table className="mt-4 w-full border-collapse overflow-hidden rounded-xl bg-cartao text-sm">
         <thead className="bg-tinta text-left text-white">
           <tr>
             <th className="p-2">#</th>
             <th className="p-2">Data</th>
-            <th className="p-2">Pista</th>
+            <th className="p-2">Charada</th>
             <th className="p-2">Resposta</th>
             <th className="p-2">Nível</th>
             <th className="p-2">Status</th>

@@ -71,7 +71,7 @@ export function Calendario() {
           return item ? (
             <Link
               key={dia}
-              href={`/pista/${item.number}`}
+              href={`/charada/${item.number}`}
               className={classe}
               aria-label={`Dia ${dia}, ${item.stars ?? 0} estrelas`}
             >

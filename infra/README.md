@@ -22,7 +22,7 @@ infra/
 ```bash
 pnpm db:up        # Postgres 16 em localhost:5434 (porta muda com CRIPTICA_DB_PORT)
 pnpm db:migrate   # aplica as migrations
-pnpm db:seed      # carrega as 20 pistas do guia
+pnpm db:seed      # 60 pistas (30 dias atrás, 30 à frente) e contas admin/jogador; SEED_RECRIAR=true recarrega
 pnpm db:down
 ```
 

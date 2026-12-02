@@ -4,8 +4,10 @@ import type {
   Cadastro,
   CodigoErro,
   ConteudoDica,
+  DegrauDica,
   EstadoPartida,
   EstatisticasDia,
+  EstatisticasJogador,
   ItemArquivo,
   LetraRevelada,
   Login,
@@ -100,7 +102,8 @@ const post = <T>(caminho: string, corpo?: unknown) =>
 
 export const api = {
   iniciarPartida: (clueNumber: number) => post<EstadoPartida>('/v1/plays', { clueNumber }),
-  pedirDegrau: (playId: string) => post<ConteudoDica>(`/v1/plays/${playId}/hint`, { kind: 'step' }),
+  pedirDica: (playId: string, step: DegrauDica) =>
+    post<ConteudoDica>(`/v1/plays/${playId}/hint`, { kind: 'step', step }),
   pedirLetra: (playId: string) =>
     post<LetraRevelada>(`/v1/plays/${playId}/hint`, { kind: 'letter' }),
   palpitar: (playId: string, guess: string) =>
@@ -108,6 +111,7 @@ export const api = {
   revelar: (playId: string) => post<EstadoPartida>(`/v1/plays/${playId}/reveal`),
   estatisticas: (numero: number) => chamar<EstatisticasDia>(`/v1/clues/${numero}/stats`),
   arquivo: (mes: string) => chamar<ItemArquivo[]>(`/v1/archive?month=${mes}`),
+  perfil: () => chamar<EstatisticasJogador>('/v1/players/me/stats'),
   apagarDados: () => chamar<void>('/v1/players/me', { method: 'DELETE' }),
 };
 

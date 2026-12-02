@@ -75,11 +75,7 @@ export function FormConta({ modo }: { modo: Modo }) {
         {erro}
       </p>
 
-      <button
-        type="submit"
-        disabled={enviando}
-        className="w-full rounded-xl bg-tinta py-3 font-semibold text-white disabled:opacity-60"
-      >
+      <button type="submit" disabled={enviando} className="botao-primario w-full py-3">
         {enviando ? 'Um instante…' : criar ? 'Criar conta' : 'Entrar'}
       </button>
 
@@ -87,20 +83,14 @@ export function FormConta({ modo }: { modo: Modo }) {
         {criar ? (
           <>
             Já tem conta?{' '}
-            <Link
-              href={`/entrar?voltar=${encodeURIComponent(voltar)}`}
-              className="font-semibold text-tinta"
-            >
+            <Link href={`/entrar?voltar=${encodeURIComponent(voltar)}`} className="link-grifo">
               Entrar
             </Link>
           </>
         ) : (
           <>
             Ainda não tem conta?{' '}
-            <Link
-              href={`/criar-conta?voltar=${encodeURIComponent(voltar)}`}
-              className="font-semibold text-tinta"
-            >
+            <Link href={`/criar-conta?voltar=${encodeURIComponent(voltar)}`} className="link-grifo">
               Criar conta
             </Link>
           </>
@@ -122,7 +112,7 @@ function Campo({
       <input
         name={nome}
         required
-        className="mt-1 block w-full rounded-xl border border-linha bg-cartao px-4 py-3 outline-none focus:border-tinta focus:ring-2 focus:ring-tinta-suave"
+        className="mt-1 block w-full rounded-xl border border-linha bg-cartao px-4 py-3 outline-none transition-colors hover:border-tinta/50 focus:border-tinta focus:ring-2 focus:ring-tinta-suave"
         {...props}
       />
       {dica && <span className="mt-1 block text-xs text-lapis">{dica}</span>}

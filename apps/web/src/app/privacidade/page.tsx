@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Rodape } from '@/components/Rodape';
+import { Topo } from '@/components/Topo';
 
 export const metadata: Metadata = { title: 'Privacidade' };
 
@@ -7,19 +7,25 @@ export const metadata: Metadata = { title: 'Privacidade' };
 export default function Privacidade() {
   return (
     <main className="mx-auto max-w-xl px-4 py-6">
-      <h1 className="font-serif text-3xl">Privacidade</h1>
-      <ul className="mt-4 list-disc space-y-2 pl-5 text-sm">
-        <li>Não há login. Seu aparelho recebe um código anônimo, guardado no navegador.</li>
-        <li>
-          Guardamos suas partidas e palpites, para mostrar sequência, histórico e estatísticas do
-          dia.
-        </li>
-        <li>Não guardamos seu IP. Ele só é usado na hora, para limitar tentativas.</li>
-        <li>Não usamos rastreadores de terceiros.</li>
-        <li>Estatísticas públicas são sempre agregadas: ninguém vê os seus dados.</li>
-        <li>Você pode apagar tudo em Estatísticas → Apagar meus dados.</li>
+      <Topo voltar>
+        <h1 className="font-serif text-2xl">Privacidade</h1>
+      </Topo>
+      <ul className="mt-6 space-y-3 text-sm">
+        {[
+          'Jogar não exige conta. Seu aparelho recebe um código anônimo, guardado no navegador.',
+          'Com conta, guardamos nome, e-mail e a senha cifrada, só para levar seu progresso entre aparelhos.',
+          'Guardamos suas partidas e palpites, para mostrar sequência, histórico e estatísticas.',
+          'Não guardamos seu IP. Ele só é usado na hora, para limitar tentativas.',
+          'Não usamos rastreadores de terceiros.',
+          'Estatísticas públicas são sempre agregadas: ninguém vê os seus dados.',
+          'Você pode apagar tudo em Conta → Apagar meus dados.',
+        ].map((t) => (
+          <li key={t} className="flex gap-3 rounded-xl border border-linha bg-cartao p-3">
+            <span aria-hidden className="mt-0.5 size-2 shrink-0 rounded-full bg-tinta" />
+            {t}
+          </li>
+        ))}
       </ul>
-      <Rodape />
     </main>
   );
 }

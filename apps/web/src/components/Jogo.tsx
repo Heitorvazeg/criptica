@@ -4,21 +4,38 @@ import {
   estrelas,
   NOME_TIPO,
   type ConteudoDica,
+  type DegrauDica,
   type EstadoPartida,
   type PistaPublica,
 } from '@criptica/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ErroApi } from '@/lib/api-cliente';
 import { Caixas } from './Caixas';
 import { Icone } from './Logo';
 import { PistaGrifada, type Trecho } from './PistaGrifada';
 import { Teclado } from './Teclado';
+import { BotaoVoltar } from './Topo';
 
-const ROTULO_DEGRAU = ['1 · definição', '2 · truque', '3 · matéria-prima'];
-const PERGUNTA_DEGRAU = ['Onde está a definição?', 'Qual é o truque?', 'Com o que eu trabalho?'];
-const COR_DEGRAU = ['bg-def', 'bg-ind', 'bg-mat'];
+/** As três dicas. Cada uma pode ser aberta a qualquer momento, em qualquer ordem. */
+const DICAS: { step: DegrauDica; nome: string; pergunta: string; cor: string; fundo: string }[] = [
+  {
+    step: 1,
+    nome: 'Definição',
+    pergunta: 'Onde está a definição?',
+    cor: 'bg-def',
+    fundo: 'bg-def/45',
+  },
+  { step: 2, nome: 'Truque', pergunta: 'Qual é o truque?', cor: 'bg-ind', fundo: 'bg-ind/45' },
+  {
+    step: 3,
+    nome: 'Matéria-prima',
+    pergunta: 'Com o que eu trabalho?',
+    cor: 'bg-mat',
+    fundo: 'bg-mat/55',
+  },
+];
 
 /** Trechos grifados pelas dicas já usadas (o degrau 3 também mostra as trocas). */
 function trechosDasDicas(dicas: ConteudoDica[]): Trecho[] {
@@ -27,6 +44,27 @@ function trechosDasDicas(dicas: ConteudoDica[]): Trecho[] {
     if (d.step === 2) return d.spans.map((span) => ({ span, role: 'indicator' }));
     return d.spans.map((s) => ({ span: s.span, role: 'fodder' }));
   });
+}
+
+const aspas = (spans: string[]) => spans.map((t) => `“${t}”`).join(', ');
+
+/** O que a dica diz, dentro do cartão aberto. */
+function detalheDaDica(d: ConteudoDica): React.ReactNode {
+  if (d.step === 1)
+    return (
+      <>
+        Grifada e sublinhada na pista: <b>{aspas(d.spans)}</b>.
+      </>
+    );
+  if (d.step === 2)
+    return (
+      <>
+        Tipo: <b>{d.types.map((t) => NOME_TIPO[t]).join(' + ')}</b>.{' '}
+        {d.spans.length > 0 && <>Indicador: {aspas(d.spans)}. </>}
+        {d.text}
+      </>
+    );
+  return d.text;
 }
 
 function textoDaDica(d: ConteudoDica | undefined): React.ReactNode {
@@ -48,6 +86,23 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
   const [aviso, setAviso] = useState(' ');
   const [treme, setTreme] = useState(false);
   const [painel, setPainel] = useState(false);
+  const [ultimaDica, setUltimaDica] = useState<ConteudoDica>();
+  const areaDicas = useRef<HTMLDivElement>(null);
+
+  // Fecha o painel de dicas ao clicar fora ou apertar Esc
+  useEffect(() => {
+    if (!painel) return;
+    const fora = (ev: PointerEvent) => {
+      if (!areaDicas.current?.contains(ev.target as Node)) setPainel(false);
+    };
+    const esc = (ev: KeyboardEvent) => ev.key === 'Escape' && setPainel(false);
+    document.addEventListener('pointerdown', fora);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', fora);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [painel]);
 
   const reveladas = useMemo(() => new Set(estado?.letters.map((l) => l.position)), [estado]);
   const terminou = !!estado?.outcome;
@@ -127,11 +182,16 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
     palpite.mutate(letras.join(''));
   };
 
-  const degrau = useMutation({
-    mutationFn: () => api.pedirDegrau(estado!.playId),
+  // O painel fica aberto: a dica aparece no próprio cartão
+  const dica = useMutation({
+    mutationFn: (step: DegrauDica) => api.pedirDica(estado!.playId, step),
     onSuccess: (d) => {
-      setEstado((e) => (e ? { ...e, hints: [...e.hints, d] } : e));
-      setPainel(false);
+      setEstado((e) =>
+        e && !e.hints.some((h) => h.step === d.step)
+          ? { ...e, hints: [...e.hints, d].sort((a, b) => a.step - b.step) }
+          : e,
+      );
+      setUltimaDica(d);
     },
   });
   const letra = useMutation({
@@ -143,7 +203,6 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
         novo[l.position] = l.letter;
         return novo;
       });
-      setPainel(false);
     },
   });
   const revelar = useMutation({
@@ -185,7 +244,8 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
 
   const ajudas = estado.hints.length + estado.letters.length;
   const agora = estrelas('solved', estado.hints.length, estado.letters.length);
-  const ultima = estado.hints[estado.hints.length - 1];
+  const ultima = ultimaDica ?? estado.hints[estado.hints.length - 1];
+  const aberta = (step: DegrauDica) => estado.hints.find((h) => h.step === step);
 
   return (
     <div className="flex min-h-[calc(100dvh-6rem)] flex-col">
@@ -226,19 +286,20 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
         {aviso !== ' ' ? aviso : textoDaDica(ultima)}
       </p>
 
-      <div className="relative mt-3 flex justify-center gap-2.5">
+      <div ref={areaDicas} className="relative mt-3 flex justify-center gap-2.5">
         <button
           type="button"
           onClick={() => setPainel((p) => !p)}
           aria-expanded={painel}
-          className="min-w-32 rounded-xl border border-linha bg-cartao px-4 py-3 font-semibold"
+          aria-controls="painel-dicas"
+          className={`botao-secundario min-w-32 px-4 py-3 ${painel ? 'border-tinta bg-tinta-suave' : ''}`}
         >
           Dicas
           <span className="ml-2 inline-flex gap-0.5 align-middle">
-            {COR_DEGRAU.map((c, i) => (
+            {DICAS.map((d) => (
               <i
-                key={c}
-                className={`block size-2 rounded-sm ${c} ${i < estado.hints.length ? '' : 'opacity-40'}`}
+                key={d.step}
+                className={`block size-2 rounded-sm ${d.cor} ${aberta(d.step) ? '' : 'opacity-40'}`}
               />
             ))}
           </span>
@@ -247,39 +308,77 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
           type="button"
           onClick={decifrar}
           disabled={palpite.isPending}
-          className="min-w-32 rounded-xl bg-tinta px-4 py-3 font-semibold text-white disabled:opacity-60"
+          className="botao-primario min-w-32 px-4 py-3"
         >
           Decifrar
         </button>
 
         {painel && (
-          <div className="absolute top-full z-10 mt-2 w-[min(360px,92vw)] rounded-2xl border border-linha bg-cartao p-3 shadow-lg">
-            <div className="grid gap-1.5">
-              {PERGUNTA_DEGRAU.map((p, i) => {
-                const feito = i < estado.hints.length;
-                const proximo = i === estado.hints.length;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    disabled={!proximo || degrau.isPending}
-                    onClick={() => degrau.mutate()}
-                    className={`flex items-center gap-2 rounded-lg border px-2 py-2 text-left text-sm ${feito ? 'border-transparent bg-tinta-suave' : 'border-linha'} ${!feito && !proximo ? 'opacity-45' : ''}`}
-                  >
+          <div
+            id="painel-dicas"
+            role="dialog"
+            aria-label="Dicas"
+            className="absolute top-full z-20 mt-2 w-[min(400px,94vw)] rounded-2xl rounded-tr-none border-[1.5px] border-grafite bg-cartao p-3 shadow-[0_3px_0_var(--color-grafite),0_18px_40px_-16px_rgb(31_29_36/0.45)]"
+          >
+            <div className="mb-2.5 flex items-baseline justify-between px-1">
+              <h2 className="font-serif text-lg font-semibold">Dicas</h2>
+              <span className="text-xs text-lapis">Abra qualquer uma · cada uma é 1 ajuda</span>
+            </div>
+
+            <div className="grid gap-2">
+              {DICAS.map((d) => {
+                const conteudo = aberta(d.step);
+                const abrindo = dica.isPending && dica.variables === d.step;
+                const cabeca = (
+                  <span className="flex items-center gap-3">
                     <span
-                      className={`rounded-sm px-1.5 text-[11px] font-semibold ${COR_DEGRAU[i]}`}
+                      aria-hidden
+                      className={`grid size-8 shrink-0 -rotate-3 place-items-center rounded-[4px_8px_5px_9px] font-serif font-semibold ${d.cor}`}
                     >
-                      {ROTULO_DEGRAU[i]}
+                      {d.step}
                     </span>
-                    {p}
+                    <span className="flex-1 leading-tight">
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-lapis">
+                        {d.nome}
+                      </span>
+                      <span className="font-serif text-[17px]">{d.pergunta}</span>
+                    </span>
+                    {conteudo ? (
+                      <span className="text-sm font-semibold text-tinta" aria-label="Aberta">
+                        ✓
+                      </span>
+                    ) : (
+                      <span className="shrink-0 rounded-full border border-linha px-2.5 py-1 text-xs font-semibold text-lapis transition-colors group-hover:border-tinta group-hover:bg-tinta group-hover:text-white">
+                        {abrindo ? 'Abrindo…' : 'Abrir'}
+                      </span>
+                    )}
+                  </span>
+                );
+                return conteudo ? (
+                  <div key={d.step} className={`rounded-xl p-3 ${d.fundo}`}>
+                    {cabeca}
+                    <p className="mt-2 border-t border-grafite/10 pt-2 text-sm leading-snug">
+                      {detalheDaDica(conteudo)}
+                    </p>
+                  </div>
+                ) : (
+                  <button
+                    key={d.step}
+                    type="button"
+                    disabled={dica.isPending}
+                    onClick={() => dica.mutate(d.step)}
+                    className="cartao-link group rounded-xl p-3 text-left disabled:opacity-60"
+                  >
+                    {cabeca}
                   </button>
                 );
               })}
             </div>
-            <div className="mt-2 flex justify-between text-sm">
+
+            <div className="mt-3 flex items-center gap-2 border-t border-linha pt-3">
               <button
                 type="button"
-                className="text-tinta underline"
+                className="botao-secundario flex-1 px-3 py-2 text-sm"
                 onClick={() => letra.mutate()}
                 disabled={letra.isPending}
               >
@@ -287,7 +386,7 @@ export function Jogo({ pista }: { pista: PistaPublica }) {
               </button>
               <button
                 type="button"
-                className="text-tinta underline"
+                className="rounded-xl px-3 py-2 text-sm font-semibold text-lapis transition-colors hover:bg-papel hover:text-[#a33a3a]"
                 onClick={() => revelar.mutate()}
                 disabled={revelar.isPending}
               >
@@ -315,20 +414,14 @@ function Cabecalho({ pista }: { pista: PistaPublica }) {
   const nivel = ['fácil', 'médio', 'difícil'][pista.difficulty - 1];
   return (
     <header className="flex items-center gap-3">
-      <Link href="/" aria-label="Voltar ao início" className="text-2xl">
-        ←
-      </Link>
+      <BotaoVoltar />
       <div className="flex-1 leading-tight">
         <b className="block text-sm first-letter:uppercase">{data}</b>
         <span className="text-xs text-lapis">
           Pista #{String(pista.number).padStart(3, '0')} · nível {nivel} · por {pista.author}
         </span>
       </div>
-      <Link
-        href="/como-jogar"
-        aria-label="Como jogar"
-        className="grid size-8 place-items-center rounded-full border-[1.5px] border-grafite font-bold"
-      >
+      <Link href="/como-jogar" aria-label="Como jogar" className="botao-caixa font-serif text-lg">
         ?
       </Link>
       <Icone tamanho={26} />
@@ -425,11 +518,7 @@ function Resultado({ pista, estado }: { pista: PistaPublica; estado: EstadoParti
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={compartilhar}
-        className="mt-4 w-full rounded-xl bg-tinta py-3 font-semibold text-white"
-      >
+      <button type="button" onClick={compartilhar} className="botao-primario mt-4 w-full py-3">
         Compartilhar
       </button>
       <p className="mt-2 text-center text-sm text-lapis">{copiado || ' '}</p>

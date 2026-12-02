@@ -20,7 +20,7 @@ export function Teclado({
               type="button"
               onClick={() => (k === '⌫' ? onApagar() : onLetra(k))}
               aria-label={k === '⌫' ? 'Apagar' : k}
-              className={`h-11 ${k === '⌫' ? 'max-w-20 flex-[1.5]' : 'max-w-14 flex-1'} rounded-md border border-b-2 border-linha bg-cartao font-semibold active:translate-y-px`}
+              className={`h-11 ${k === '⌫' ? 'max-w-20 flex-[1.5]' : 'max-w-14 flex-1'} rounded-md border border-b-2 border-linha bg-cartao font-semibold transition-colors hover:border-tinta/40 hover:bg-tinta-suave active:translate-y-px`}
             >
               {k}
             </button>

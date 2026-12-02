@@ -29,7 +29,7 @@ export function ApagarDados() {
       {estado === 'parado' && (
         <button
           type="button"
-          className="mt-3 text-tinta underline"
+          className="mt-3 text-tinta underline transition-colors hover:text-tinta-forte"
           onClick={() => setEstado('confirmar')}
         >
           Apagar meus dados
@@ -38,7 +38,11 @@ export function ApagarDados() {
       {estado === 'confirmar' && (
         <p className="mt-3">
           Isso apaga sua sequência e seu histórico.{' '}
-          <button type="button" className="font-semibold text-tinta underline" onClick={apagar}>
+          <button
+            type="button"
+            className="font-semibold text-tinta underline transition-colors hover:text-[#a33a3a]"
+            onClick={apagar}
+          >
             Apagar mesmo
           </button>
         </p>

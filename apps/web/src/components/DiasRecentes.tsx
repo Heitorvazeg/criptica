@@ -54,7 +54,7 @@ export function DiasRecentes() {
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         <Link
           href="/"
-          className="flex flex-col items-center gap-1.5 rounded-xl border border-linha bg-cartao py-3 text-sm font-semibold outline-2 -outline-offset-2 outline-tinta"
+          className="flex flex-col items-center gap-1.5 cartao-link rounded-xl py-3 text-sm font-semibold outline-2 -outline-offset-2 outline-tinta"
         >
           <span className="caixa h-8 w-7 border-dashed border-tinta text-xs text-tinta">?</span>Hoje
         </Link>
@@ -64,7 +64,7 @@ export function DiasRecentes() {
             <Link
               key={it.number}
               href={`/pista/${it.number}`}
-              className="flex flex-col items-center gap-1.5 rounded-xl border border-linha bg-cartao py-3 text-sm font-semibold"
+              className="flex flex-col items-center gap-1.5 cartao-link rounded-xl py-3 text-sm font-semibold"
             >
               <span className={`caixa h-8 w-7 text-xs ${fundo(it.stars)}`}>{d.getDate()}</span>
               {DIA[d.getDay()]}
@@ -76,7 +76,7 @@ export function DiasRecentes() {
         })}
         <Link
           href="/arquivo"
-          className="flex flex-col items-center gap-1.5 rounded-xl border border-linha bg-cartao py-3 text-sm font-semibold"
+          className="flex flex-col items-center gap-1.5 cartao-link rounded-xl py-3 text-sm font-semibold"
         >
           <span className="caixa h-8 w-7 border-grafite text-xs">···</span>Ver todas
         </Link>

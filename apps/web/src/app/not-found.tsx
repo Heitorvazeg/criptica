@@ -10,7 +10,7 @@ export default function NaoEncontrada() {
         por aqui
       </h1>
       <p className="mt-3 text-lapis">Essa pista não existe ou ainda não foi publicada.</p>
-      <Link href="/" className="mt-6 inline-block font-semibold text-tinta underline">
+      <Link href="/" className="botao-primario mt-6 inline-block px-6 py-3">
         Ir para a pista de hoje
       </Link>
     </main>

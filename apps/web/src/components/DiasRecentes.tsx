@@ -75,7 +75,7 @@ export function DiasRecentes() {
           );
         })}
         <Link
-          href="/arquivo"
+          href="/acervo"
           className="flex flex-col items-center gap-1.5 cartao-link rounded-xl py-3 text-sm font-semibold"
         >
           <span className="caixa h-8 w-7 border-grafite text-xs">···</span>Ver todas

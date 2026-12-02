@@ -1,23 +1,6 @@
 import Link from 'next/link';
+import { BotaoVoltar } from './BotaoVoltar';
 import { Icone } from './Logo';
-
-/** Seta de voltar dentro de uma caixa de letra (ganha o grifo no hover). */
-export function BotaoVoltar({ href = '/', rotulo = 'Voltar ao início' }) {
-  return (
-    <Link href={href} aria-label={rotulo} className="botao-caixa shrink-0">
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden>
-        <path
-          d="M16 10H4.5M9.5 4.5 4 10l5.5 5.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </Link>
-  );
-}
 
 /** Cadeado: atalho para a página de privacidade. */
 export function BotaoPrivacidade() {

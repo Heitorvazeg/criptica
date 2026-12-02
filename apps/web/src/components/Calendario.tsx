@@ -48,7 +48,30 @@ function Seta({
   );
 }
 
-/** Calendário do mês com as estrelas de cada pista. */
+/** Estrelas da charada dentro da caixa do dia (a cor já diz, as estrelas confirmam). */
+function Estrelinhas({ item }: { item: ItemArquivo }) {
+  if (!item.outcome)
+    return (
+      <span aria-hidden className="text-[8px] opacity-0">
+        ★
+      </span>
+    );
+  if (item.outcome === 'revealed')
+    return (
+      <span aria-hidden className="text-[8px] font-normal tracking-tight">
+        revelada
+      </span>
+    );
+  const n = item.stars ?? 0;
+  return (
+    <span aria-hidden className="text-[9px] tracking-[1px]">
+      {'★'.repeat(n)}
+      <span className="opacity-35">{'★'.repeat(3 - n)}</span>
+    </span>
+  );
+}
+
+/** Calendário do mês com as estrelas de cada charada. */
 export function Calendario() {
   const hoje = new Date();
   const esteMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
@@ -100,7 +123,7 @@ export function Calendario() {
           const dia = i + 1;
           const item = porDia.get(dia);
           const ehHoje = ehEsteMes && dia === hoje.getDate();
-          const base = 'caixa aspect-[1/1.15] text-sm';
+          const base = 'caixa aspect-[1/1.3] content-center gap-0.5 text-sm leading-none';
           if (ehHoje)
             return (
               <Link
@@ -121,6 +144,7 @@ export function Calendario() {
               className={`${base} ${cor(item)} transition-transform hover:-translate-y-0.5 hover:shadow-[0_2px_0_var(--color-grafite)]`}
             >
               {dia}
+              <Estrelinhas item={item} />
             </Link>
           ) : (
             <span key={dia} className={`${base} border-linha bg-transparent text-linha`}>

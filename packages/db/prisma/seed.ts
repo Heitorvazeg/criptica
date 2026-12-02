@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PrismaClient, type Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
-import { hoje, normalizar, pistaEntradaSchema } from '@criptica/shared';
+import { hoje, normalizar, pistaEntradaSchema, RESPOSTAS_DE_ENSINO } from '@criptica/shared';
 import { lerPistas, type PistaSeed } from './seed/ler-pistas';
 
 const prisma = new PrismaClient();
@@ -80,6 +80,12 @@ async function carregarPistas() {
 
   const markdown = readFileSync(join(__dirname, 'seed', 'pistas-iniciais.md'), 'utf8');
   const pistas = lerPistas(markdown);
+  // As charadas de ensino (Como jogar) mostram a resposta: nenhuma pode ir para o jogo
+  const repetidas = pistas.filter((p) => RESPOSTAS_DE_ENSINO.includes(normalizar(p.answer)));
+  if (repetidas.length)
+    throw new Error(
+      `Respostas usadas nas charadas de ensino (packages/shared/src/exemplos.ts): ${repetidas.map((p) => p.answer).join(', ')}`,
+    );
   const total = DIAS_ANTES + DIAS_DEPOIS;
   if (pistas.length < total)
     throw new Error(`O .md tem ${pistas.length} pistas; são precisas ${total}.`);

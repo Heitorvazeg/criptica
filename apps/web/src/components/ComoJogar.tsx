@@ -1,11 +1,21 @@
 'use client';
 
-import { normalizar, type Papel } from '@criptica/shared';
+import {
+  ANATOMIA,
+  EXEMPLOS_POR_TIPO,
+  normalizar,
+  TREINOS,
+  type CharadaEnsino,
+  type Papel,
+} from '@criptica/shared';
 import Link from 'next/link';
 import { useState } from 'react';
 import { marcar, type Trecho } from './PistaGrifada';
 
-/* Conteúdo tirado de docs/guia-pistas-cripticas.md. Se o guia mudar, atualize aqui. */
+/*
+ * Conteúdo tirado de docs/guia-pistas-cripticas.md. As charadas mostradas aqui são só de
+ * ensino (packages/shared/src/exemplos.ts): nunca entram no jogo, porque a página mostra a resposta.
+ */
 
 const COR: Record<Papel, string> = {
   definition: 'bg-def',
@@ -14,8 +24,8 @@ const COR: Record<Papel, string> = {
   link: 'bg-lig',
 };
 
-/** Pista com grifos que entram e saem (animados), conforme os papéis ligados. */
-function PistaViva({
+/** Charada com grifos que entram e saem (animados), conforme os papéis ligados. */
+function CharadaViva({
   texto,
   enumeracao,
   trechos,
@@ -41,6 +51,23 @@ function PistaViva({
       )}{' '}
       <span className="text-[0.85em] text-lapis">{enumeracao}</span>
     </p>
+  );
+}
+
+/** Letras em caixas, opcionalmente viradas em tinta (com atraso em cascata). */
+function Caixinhas({ palavra, virada = false }: { palavra: string; virada?: boolean }) {
+  return (
+    <span className="inline-flex flex-wrap gap-1">
+      {palavra.split('').map((l, i) => (
+        <span
+          key={i}
+          className={`caixa h-8 w-7 border-grafite text-sm ${virada ? 'virada' : ''}`}
+          style={virada ? { animationDelay: `${i * 70}ms` } : undefined}
+        >
+          {l}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -79,7 +106,7 @@ const PECAS: { papel: Papel; nome: string; texto: string }[] = [
     papel: 'fodder',
     nome: 'Matéria-prima',
     texto:
-      'As palavras que você transforma para montar a resposta. Aqui, "Estrela" vira SOL e "cubo de jogo" vira DADO.',
+      'As palavras que você transforma para montar a resposta. Aqui, "Roda" vira GIRA (do verbo rodar) e "estrela" vira SOL.',
   },
   {
     papel: 'indicator',
@@ -92,14 +119,6 @@ const PECAS: { papel: Papel; nome: string; texto: string }[] = [
     texto:
       'Uma palavrinha opcional entre a definição e o jogo de palavras. Só deixa a frase natural.',
   },
-];
-
-const SOLDADO: Trecho[] = [
-  { span: 'Estrela', role: 'fodder' },
-  { span: 'e', role: 'indicator' },
-  { span: 'cubo de jogo', role: 'fodder' },
-  { span: 'formam', role: 'link' },
-  { span: 'o militar', role: 'definition' },
 ];
 
 function Anatomia() {
@@ -121,10 +140,10 @@ function Anatomia() {
         jogo de palavras que monta a resposta letra por letra. Toque nas peças para grifar.
       </p>
       <div className="pautado mt-4 rounded-2xl rounded-tr-none border border-linha bg-cartao px-5 py-4 text-[clamp(20px,5vw,26px)] shadow-sm">
-        <PistaViva
-          texto="Estrela e cubo de jogo formam o militar"
-          enumeracao="(7)"
-          trechos={SOLDADO}
+        <CharadaViva
+          texto={ANATOMIA.texto}
+          enumeracao={ANATOMIA.enumeracao}
+          trechos={ANATOMIA.trechos}
           ligados={ligados}
         />
       </div>
@@ -192,13 +211,13 @@ function Anatomia() {
             <span className="text-xs font-semibold uppercase tracking-wider text-lapis">
               Pela definição
             </span>
-            <p className="mt-1">&quot;o militar&quot; → um soldado?</p>
+            <p className="mt-1">&quot;a flor amarela&quot; → um girassol?</p>
           </div>
           <div className="rounded-xl bg-mat/55 p-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-lapis">
               Pelo jogo de palavras
             </span>
-            <p className="mt-1">Estrela → SOL · cubo de jogo → DADO · &quot;e&quot; junta</p>
+            <p className="mt-1">Roda → GIRA · estrela → SOL · &quot;e&quot; junta</p>
           </div>
         </div>
         <div
@@ -206,7 +225,7 @@ function Anatomia() {
         >
           <div className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-center gap-1.5 py-2">
-              {'SOLDADO'.split('').map((l, i) => (
+              {ANATOMIA.resposta.split('').map((l, i) => (
                 <span
                   key={i}
                   className={`caixa h-11 w-9 text-xl ${clique ? 'virada' : ''}`}
@@ -217,7 +236,8 @@ function Anatomia() {
               ))}
             </div>
             <p className="text-center text-sm text-lapis">
-              SOL + DADO = SOLDADO, que é mesmo um militar. Quando os dois caminhos concordam,{' '}
+              GIRA + SOL = GIRASSOL, que é mesmo uma flor amarela. Quando os dois caminhos
+              concordam,{' '}
               <span className="grifo" data-on={clique}>
                 deu clique
               </span>
@@ -230,50 +250,14 @@ function Anatomia() {
   );
 }
 
-/* ---------- 2. Regras de ouro ---------- */
-
-const REGRAS = [
-  ['Justiça', 'Toda letra da resposta é explicada pelo jogo de palavras. Nada sobra, nada falta.'],
-  ['Definição na ponta', 'Começo ou fim da charada. Nunca no meio.'],
-  [
-    'Definição exata',
-    'Mesma classe e número da resposta. "Militar" serve para SOLDADO; "militares", não.',
-  ],
-  ['Indicador honesto', '"Bagunçado" sugere embaralhar de verdade. Nada de truque escondido.'],
-  ['Superfície natural', 'A frase faz sentido sozinha: é algo que alguém diria.'],
-  ['Sem enchimento', 'Fora as peças e uma ligação curta, nenhuma palavra sobra.'],
-];
-
-function Regras() {
-  return (
-    <>
-      <p className="text-lapis">
-        Toda charada da Críptica segue estas regras. Elas são a sua garantia de que existe um
-        caminho justo até a resposta.
-      </p>
-      <ol className="mt-4 grid gap-2 sm:grid-cols-2">
-        {REGRAS.map(([t, d], i) => (
-          <li key={t} className="flex gap-3 rounded-xl border border-linha bg-cartao p-3">
-            <span className="font-serif text-xl leading-none text-tinta">{i + 1}</span>
-            <span className="text-sm">
-              <b className="block">{t}</b>
-              <span className="text-lapis">{d}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </>
-  );
-}
-
-/* ---------- 3. Tipos de pista ---------- */
+/* ---------- 2. Tipos de charada ---------- */
 
 interface Tipo {
   nome: string;
   operacao: string;
-  exemplo?: string;
-  resposta?: string;
-  explicacao: string;
+  /** Chave em EXEMPLOS_POR_TIPO; sem chave, o tipo não tem exemplo. */
+  exemplo?: keyof typeof EXEMPLOS_POR_TIPO;
+  sem_exemplo?: string;
   indicadores: string;
 }
 
@@ -286,33 +270,25 @@ const FAMILIAS: { letra: string; nome: string; resumo: string; tipos: Tipo[] }[]
       {
         nome: 'Anagrama',
         operacao: 'Embaralhar as letras da matéria-prima.',
-        exemplo: 'América revirada em romance de Alencar (7)',
-        resposta: 'IRACEMA',
-        explicacao: 'AMÉRICA, com as letras embaralhadas, vira IRACEMA.',
+        exemplo: 'anagrama',
         indicadores: 'bagunçado, confuso, revirado, desmontado, mexido, maluco, em pedaços, novo',
       },
       {
         nome: 'Palavra escondida',
         operacao: 'A resposta aparece em sequência, atravessando palavras.',
-        exemplo: 'Metal precioso escondido na clínica do urologista (4)',
-        resposta: 'OURO',
-        explicacao: 'dO UROlogista: lido sem espaços, esconde OURO.',
+        exemplo: 'escondida',
         indicadores: 'escondido em, dentro de, parte de, um pouco de, no meio de, carrega, contém',
       },
       {
         nome: 'Inversão',
         operacao: 'Ler de trás para frente.',
-        exemplo: 'Roma de trás pra frente é paixão (4)',
-        resposta: 'AMOR',
-        explicacao: 'ROMA ao contrário dá AMOR.',
+        exemplo: 'inversao',
         indicadores: 'de trás pra frente, volta, ao contrário, retorna, recua, no espelho',
       },
       {
         nome: 'Seleção de letras',
         operacao: 'Pegar primeiras, últimas, do meio ou alternadas.',
-        exemplo: 'Lar: início de cada amigo sempre amado (4)',
-        resposta: 'CASA',
-        explicacao: 'As iniciais de Cada Amigo Sempre Amado.',
+        exemplo: 'selecao',
         indicadores: 'início de, cabeça de, fim de, rabo de, coração de, de vez em quando, pares',
       },
     ],
@@ -325,41 +301,31 @@ const FAMILIAS: { letra: string; nome: string; resumo: string; tipos: Tipo[] }[]
       {
         nome: 'Composição',
         operacao: 'Juntar pedaços em sequência.',
-        exemplo: 'Uva seca e clima formam uma diversão (10)',
-        resposta: 'PASSATEMPO',
-        explicacao: 'Uva seca = PASSA; clima = TEMPO. PASSA + TEMPO.',
+        exemplo: 'composicao',
         indicadores: 'e, mais, com, junto de, seguido de, antes de, depois de, sobre',
       },
       {
         nome: 'Abreviação',
         operacao: 'Uma palavra vira letra ou sigla convencional (veja o glossário abaixo).',
-        exemplo: 'Cem e ano formam o tubo (4)',
-        resposta: 'CANO',
-        explicacao: 'Cem = C (número romano). C + ANO = CANO.',
+        exemplo: 'abreviacao',
         indicadores: 'sem indicador próprio: vale o glossário',
       },
       {
         nome: 'Contêiner',
         operacao: 'Uma parte entra dentro da outra.',
-        exemplo: 'Rua invade o pato e vira peça de louça (5)',
-        resposta: 'PRATO',
-        explicacao: 'Rua = R, que entra em PATO: P(R)ATO.',
+        exemplo: 'conteiner',
         indicadores: 'dentro de, em, invade, engole, abraça, cerca, segura, veste, prende',
       },
       {
         nome: 'Subtração',
         operacao: 'Tirar letras: a primeira, a última, o meio, um pedaço.',
-        exemplo: 'Proteção da mão, decapitada, vira fruta (3)',
-        resposta: 'UVA',
-        explicacao: 'Proteção da mão = LUVA. Sem a cabeça (L), UVA.',
+        exemplo: 'subtracao',
         indicadores: 'sem, perde, deixa, decapitado, sem fim, sem rabo, oco, vazio',
       },
       {
         nome: 'Homófono',
         operacao: 'Soa igual a outra palavra, mas se escreve diferente.',
-        exemplo: 'Cela de mosteiro, ao ouvido, vai no cavalo (4)',
-        resposta: 'SELA',
-        explicacao: 'CELA soa como SELA, que vai no cavalo.',
+        exemplo: 'homofono',
         indicadores: 'ouvi, dizem, ao ouvido, falado, soa como, no rádio, em voz alta',
       },
     ],
@@ -367,28 +333,24 @@ const FAMILIAS: { letra: string; nome: string; resumo: string; tipos: Tipo[] }[]
   {
     letra: 'C',
     nome: 'Jogos de sentido',
-    resumo: 'Sem matéria-prima: o truque está no significado. Aparecem com menos frequência.',
+    resumo: 'Sem matéria-prima: o jogo está no significado. Aparecem com menos frequência.',
     tipos: [
       {
         nome: 'Dupla definição',
         operacao: 'Duas definições da mesma palavra, lado a lado.',
-        exemplo: 'Assento que guarda dinheiro (5)',
-        resposta: 'BANCO',
-        explicacao: 'Banco de sentar e banco que guarda dinheiro.',
+        exemplo: 'dupla_definicao',
         indicadores: 'nenhum; às vezes "e", "ou" ou "que"',
       },
       {
         nome: 'Definição críptica',
         operacao: 'A frase inteira tem duplo sentido. Termina com "?".',
-        exemplo: 'Ele nunca sai de casa? (7)',
-        resposta: 'CARACOL',
-        explicacao: 'Carrega a casa nas costas.',
+        exemplo: 'definicao_criptica',
         indicadores: '"?" no final',
       },
       {
         nome: 'Tudo-em-um',
         operacao: 'A frase toda é definição e jogo ao mesmo tempo. Termina com "!".',
-        explicacao: 'O mais raro de todos: no máximo um por mês. Quando aparecer, você vai saber.',
+        sem_exemplo: 'O mais raro de todos: no máximo um por mês. Quando aparecer, você vai saber.',
         indicadores: '"!" no final',
       },
     ],
@@ -397,41 +359,32 @@ const FAMILIAS: { letra: string; nome: string; resumo: string; tipos: Tipo[] }[]
 
 function CartaoTipo({ t }: { t: Tipo }) {
   const [ver, setVer] = useState(false);
+  const ex = t.exemplo ? EXEMPLOS_POR_TIPO[t.exemplo] : undefined;
   return (
     <div className="rounded-xl border border-linha bg-cartao p-4">
       <h4 className="font-semibold">{t.nome}</h4>
       <p className="text-sm text-lapis">{t.operacao}</p>
-      {t.exemplo && (
-        <p className="pautado mt-3 rounded-lg bg-papel px-3 py-1.5 font-serif text-lg">
-          {t.exemplo}
-        </p>
+      {ex ? (
+        <>
+          <p className="mt-3 rounded-lg bg-papel px-3 py-2 font-serif text-lg leading-snug">
+            {ex.texto} <span className="text-[0.85em] text-lapis">{ex.enumeracao}</span>
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setVer((v) => !v)}
+              aria-expanded={ver}
+              className="botao-secundario px-3 py-1.5 text-sm"
+            >
+              {ver ? 'Esconder' : 'Ver resposta'}
+            </button>
+            {ver && <Caixinhas palavra={ex.resposta} virada />}
+          </div>
+          {ver && <p className="mt-2 text-sm">{ex.explicacao}</p>}
+        </>
+      ) : (
+        <p className="mt-2 text-sm">{t.sem_exemplo}</p>
       )}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {t.resposta ? (
-          <button
-            type="button"
-            onClick={() => setVer((v) => !v)}
-            aria-expanded={ver}
-            className="botao-secundario px-3 py-1.5 text-sm"
-          >
-            {ver ? 'Esconder' : 'Ver resposta'}
-          </button>
-        ) : null}
-        {ver && t.resposta && (
-          <span className="flex gap-1">
-            {t.resposta.split('').map((l, i) => (
-              <span
-                key={i}
-                className="caixa virada h-8 w-7 text-sm"
-                style={{ animationDelay: `${i * 70}ms` }}
-              >
-                {l}
-              </span>
-            ))}
-          </span>
-        )}
-      </div>
-      {(ver || !t.resposta) && <p className="mt-2 text-sm">{t.explicacao}</p>}
       <p className="mt-3 border-t border-linha pt-2 text-xs text-lapis">
         <span className="grifo font-semibold text-grafite" data-role="indicator" data-on="true">
           Indicadores
@@ -448,7 +401,8 @@ function Tipos() {
   return (
     <>
       <p className="text-lapis">
-        São 12 truques, em três famílias. Charadas difíceis combinam dois ou três.
+        São 12 tipos, em três famílias. O indicador é quem diz qual tipo você tem na frente.
+        Charadas difíceis combinam dois ou três.
       </p>
       <div role="tablist" className="mt-4 grid grid-cols-3 gap-2">
         {FAMILIAS.map((x, i) => (
@@ -479,66 +433,11 @@ function Tipos() {
   );
 }
 
-/* ---------- 4. Treino ---------- */
-
-interface Treino {
-  texto: string;
-  enumeracao: string;
-  resposta: string;
-  trechos: Trecho[];
-  truque: string;
-  materia: string;
-  explicacao: string;
-}
-
-const TREINOS: Treino[] = [
-  {
-    texto: 'Amor bagunçado na capital italiana',
-    enumeracao: '(4)',
-    resposta: 'ROMA',
-    trechos: [
-      { span: 'Amor', role: 'fodder' },
-      { span: 'bagunçado', role: 'indicator' },
-      { span: 'na', role: 'link' },
-      { span: 'capital italiana', role: 'definition' },
-    ],
-    truque: 'Anagrama: "bagunçado" manda embaralhar letras.',
-    materia: 'Embaralhe as letras de AMOR.',
-    explicacao: 'AMOR embaralhado vira ROMA, a capital da Itália.',
-  },
-  {
-    texto: 'Ave colorida que se esconde no recado para Raquel',
-    enumeracao: '(5)',
-    resposta: 'ARARA',
-    trechos: [
-      { span: 'Ave colorida', role: 'definition' },
-      { span: 'que', role: 'link' },
-      { span: 'se esconde no', role: 'indicator' },
-      { span: 'recado para Raquel', role: 'fodder' },
-    ],
-    truque: 'Palavra escondida: a resposta está escrita dentro da charada.',
-    materia: 'Olhe com atenção para "para Raquel".',
-    explicacao: 'Em "pARA RAquel" está escondida ARARA.',
-  },
-  {
-    texto: 'Norte antes do ovo: recente',
-    enumeracao: '(4)',
-    resposta: 'NOVO',
-    trechos: [
-      { span: 'Norte', role: 'fodder' },
-      { span: 'antes do', role: 'indicator' },
-      { span: 'ovo', role: 'fodder' },
-      { span: 'recente', role: 'definition' },
-    ],
-    truque: 'Abreviação + composição: uma palavra vira letra, e as partes se juntam.',
-    materia: 'norte → N; ovo → OVO.',
-    explicacao: 'Norte = N, antes de OVO: N + OVO = NOVO, recente.',
-  },
-];
+/* ---------- 3. Treino ---------- */
 
 const DICAS_TREINO: { papel: Papel; nome: string }[] = [
   { papel: 'definition', nome: 'Definição' },
-  { papel: 'indicator', nome: 'Truque' },
+  { papel: 'indicator', nome: 'Indicador' },
   { papel: 'fodder', nome: 'Matéria-prima' },
 ];
 
@@ -547,7 +446,7 @@ function Treino() {
   const [palpite, setPalpite] = useState('');
   const [abertas, setAbertas] = useState<Set<Papel>>(new Set());
   const [estado, setEstado] = useState<'jogando' | 'errou' | 'acertou'>('jogando');
-  const t = TREINOS[i]!;
+  const t: CharadaEnsino = TREINOS[i]!;
   const ligados = new Set<Papel>(
     estado === 'acertou' ? ['definition', 'indicator', 'fodder', 'link'] : abertas,
   );
@@ -571,7 +470,7 @@ function Treino() {
       <div className="mt-4 rounded-2xl rounded-tr-none border-[1.5px] border-grafite bg-cartao p-4 shadow-[0_3px_0_var(--color-grafite)]">
         <div className="flex items-center justify-between text-xs text-lapis">
           <span>
-            Treino {i + 1} de {TREINOS.length}
+            Treino {i + 1} de {TREINOS.length} · {t.tipo}
           </span>
           <span className="flex gap-1">
             {TREINOS.map((_, j) => (
@@ -583,7 +482,7 @@ function Treino() {
           </span>
         </div>
         <div className="pautado mt-2 text-[clamp(19px,4.6vw,23px)]">
-          <PistaViva
+          <CharadaViva
             texto={t.texto}
             enumeracao={t.enumeracao}
             trechos={t.trechos}
@@ -615,7 +514,7 @@ function Treino() {
         </div>
         {(abertas.has('indicator') || abertas.has('fodder')) && estado !== 'acertou' && (
           <ul className="mt-2 space-y-1 text-sm text-lapis">
-            {abertas.has('indicator') && <li>{t.truque}</li>}
+            {abertas.has('indicator') && <li>{t.indicador}</li>}
             {abertas.has('fodder') && <li>{t.materia}</li>}
           </ul>
         )}
@@ -648,7 +547,7 @@ function Treino() {
               aria-label="Sua resposta"
               placeholder={`Resposta ${t.enumeracao}`}
               maxLength={20}
-              className={`min-w-0 flex-1 rounded-xl border bg-cartao px-4 py-2.5 font-semibold uppercase tracking-widest outline-none transition-colors placeholder:normal-case placeholder:tracking-normal placeholder:font-normal hover:border-tinta/50 focus:border-tinta focus:ring-2 focus:ring-tinta-suave ${estado === 'errou' ? 'treme border-[#a33a3a]' : 'border-linha'}`}
+              className={`min-w-0 flex-1 rounded-xl border bg-cartao px-4 py-2.5 font-semibold uppercase tracking-widest outline-none transition-colors placeholder:font-normal placeholder:normal-case placeholder:tracking-normal hover:border-tinta/50 focus:border-tinta focus:ring-2 focus:ring-tinta-suave ${estado === 'errou' ? 'treme border-[#a33a3a]' : 'border-linha'}`}
             />
             <button type="submit" className="botao-primario px-4" disabled={!palpite.trim()}>
               Conferir
@@ -663,7 +562,7 @@ function Treino() {
   );
 }
 
-/* ---------- 5. Dicas e estrelas ---------- */
+/* ---------- 4. Dicas e estrelas ---------- */
 
 function DicasEstrelas() {
   const linhas = [
@@ -685,7 +584,11 @@ function DicasEstrelas() {
             'Definição',
             'Grifa e sublinha a definição. Sozinha, já resolve as fáceis.',
           ],
-          ['bg-ind/45', 'Truque', 'Grifa os indicadores e diz o tipo. É a que mais ensina.'],
+          [
+            'bg-ind/45',
+            'Indicador',
+            'Grifa o indicador e diz o tipo da charada. É a que mais ensina.',
+          ],
           [
             'bg-mat/55',
             'Matéria-prima',
@@ -724,57 +627,50 @@ function DicasEstrelas() {
           Quebra se você ver a resposta ou pular um dia.
         </li>
         <li>
-          <b>Arquivo.</b> Charadas antigas valem estrelas, mas não contam para a sequência.
+          <b>Acervo.</b> Charadas antigas valem estrelas, mas não contam para a sequência.
         </li>
       </ul>
     </>
   );
 }
 
-/* ---------- 6. Português ---------- */
+/* ---------- 5. Português ---------- */
 
 function Portugues() {
   return (
-    <div className="grid gap-2.5 sm:grid-cols-2">
+    <div className="grid gap-2.5">
       <div className="rounded-xl border border-linha bg-cartao p-4">
         <b>Acentos e cedilha não contam</b>
-        <p className="mt-1 text-sm text-lapis">Ç = C, Ã = A. Em tudo: digitação e anagramas.</p>
-        <p className="mt-2 flex items-center gap-2 text-sm">
-          <span className="font-serif text-lg">PRISÃO</span>→
-          <span className="flex gap-0.5">
-            {'PRISAO'.split('').map((l, i) => (
-              <span key={i} className="caixa h-7 w-6 border-grafite text-xs">
-                {l}
-              </span>
-            ))}
-          </span>
+        <p className="mt-1 text-sm text-lapis">
+          Ç = C, Ã = A. Vale para tudo: digitação, anagramas e palavras escondidas.
         </p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          <span className="font-serif text-lg">MAÇÃ</span>
+          <span aria-hidden className="text-lapis">
+            →
+          </span>
+          <Caixinhas palavra="MACA" />
+        </div>
       </div>
       <div className="rounded-xl border border-linha bg-cartao p-4">
         <b>A enumeração mostra a forma</b>
         <p className="mt-1 text-sm text-lapis">
-          (7) é uma palavra; (6-5) tem hífen; (2,2,7) são três palavras. Você digita só as letras.
+          (7) é uma palavra; (5-4) tem hífen; (2,2,7) são três palavras. Você digita só as letras.
         </p>
-        <p className="mt-2 flex flex-wrap items-center gap-0.5 text-sm">
-          {'GUARDA'.split('').map((l, i) => (
-            <span key={i} className="caixa h-7 w-6 border-grafite text-xs">
-              {l}
-            </span>
-          ))}
-          <span className="px-0.5 font-bold">-</span>
-          {'CHUVA'.split('').map((l, i) => (
-            <span key={i} className="caixa h-7 w-6 border-grafite text-xs">
-              {l}
-            </span>
-          ))}
-          <span className="ml-1 text-lapis">(6-5)</span>
-        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm">
+          <Caixinhas palavra="BEIJA" />
+          <span aria-hidden className="font-bold">
+            -
+          </span>
+          <Caixinhas palavra="FLOR" />
+          <span className="ml-1 text-lapis">(5-4)</span>
+        </div>
       </div>
     </div>
   );
 }
 
-/* ---------- 7. Abreviações ---------- */
+/* ---------- 6. Abreviações ---------- */
 
 const ABREVIACOES: [string, [string, string][]][] = [
   [
@@ -911,52 +807,56 @@ function Abreviacoes() {
 
 /* ---------- página ---------- */
 
-const INDICE = [
-  ['anatomia', 'Anatomia'],
-  ['regras', 'Regras'],
-  ['tipos', 'Tipos'],
-  ['treino', 'Treino'],
-  ['dicas', 'Dicas e estrelas'],
-  ['portugues', 'Português'],
-  ['abreviacoes', 'Abreviações'],
+const SECOES = [
+  { id: 'anatomia', titulo: 'A anatomia de uma charada', curto: 'Anatomia', Corpo: Anatomia },
+  { id: 'tipos', titulo: 'Os tipos de charada', curto: 'Tipos', Corpo: Tipos },
+  { id: 'treino', titulo: 'Treine aqui', curto: 'Treino', Corpo: Treino },
+  { id: 'dicas', titulo: 'Dicas e estrelas', curto: 'Dicas e estrelas', Corpo: DicasEstrelas },
+  { id: 'portugues', titulo: 'Em português', curto: 'Português', Corpo: Portugues },
+  {
+    id: 'abreviacoes',
+    titulo: 'Glossário de abreviações',
+    curto: 'Abreviações',
+    Corpo: Abreviacoes,
+  },
 ] as const;
 
 export function ComoJogar() {
   return (
     <>
-      <nav aria-label="Seções" className="mt-6 flex flex-wrap gap-1.5">
-        {INDICE.map(([id, nome]) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            className="rounded-full border border-linha bg-cartao px-3 py-1 text-xs font-semibold text-lapis transition-colors hover:border-tinta hover:text-tinta"
-          >
-            {nome}
-          </a>
-        ))}
+      {/* Sumário: os mesmos números das seções, para ficar claro que é um índice */}
+      <nav
+        aria-labelledby="sumario"
+        className="mt-6 rounded-xl border border-dashed border-linha p-3"
+      >
+        <p
+          id="sumario"
+          className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-lapis"
+        >
+          Nesta página
+        </p>
+        <ol className="flex flex-wrap gap-1.5">
+          {SECOES.map((s, i) => (
+            <li key={s.id}>
+              <a
+                href={`#${s.id}`}
+                className="group flex items-center gap-1.5 rounded-full border border-linha bg-cartao py-1 pl-1 pr-3 text-xs font-semibold text-lapis transition-colors hover:border-tinta hover:text-tinta"
+              >
+                <span className="caixa size-5 rounded-full border-linha text-[10px] group-hover:border-tinta">
+                  {i + 1}
+                </span>
+                {s.curto}
+              </a>
+            </li>
+          ))}
+        </ol>
       </nav>
 
-      <Secao id="anatomia" numero={1} titulo="A anatomia de uma charada">
-        <Anatomia />
-      </Secao>
-      <Secao id="regras" numero={2} titulo="Regras de ouro">
-        <Regras />
-      </Secao>
-      <Secao id="tipos" numero={3} titulo="Os tipos de charada">
-        <Tipos />
-      </Secao>
-      <Secao id="treino" numero={4} titulo="Treine aqui">
-        <Treino />
-      </Secao>
-      <Secao id="dicas" numero={5} titulo="Dicas e estrelas">
-        <DicasEstrelas />
-      </Secao>
-      <Secao id="portugues" numero={6} titulo="Em português">
-        <Portugues />
-      </Secao>
-      <Secao id="abreviacoes" numero={7} titulo="Glossário de abreviações">
-        <Abreviacoes />
-      </Secao>
+      {SECOES.map(({ id, titulo, Corpo }, i) => (
+        <Secao key={id} id={id} numero={i + 1} titulo={titulo}>
+          <Corpo />
+        </Secao>
+      ))}
 
       <div className="mt-12 rounded-2xl rounded-tr-none border border-linha bg-cartao p-5 text-center shadow-sm">
         <p className="font-serif text-xl">Pronto para a de hoje?</p>

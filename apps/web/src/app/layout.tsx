@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Fira_Sans, Literata } from 'next/font/google';
 import { MenuInferior } from '@/components/MenuInferior';
+import { RastreadorNavegacao } from '@/components/RastreadorNavegacao';
 import { Providers } from './providers';
 import './globals.css';
 
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           {children}
           <MenuInferior />
+          <RastreadorNavegacao />
         </Providers>
       </body>
     </html>

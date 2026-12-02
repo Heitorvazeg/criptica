@@ -57,7 +57,7 @@ export function feedbackJogador(e: EstatisticasJogador): Feedback[] {
         tom: 'dica',
         titulo: 'Menos letras, mais leitura',
         texto:
-          'Você revela letras com frequência. Antes, tente a dica do truque: ela ensina e custa o mesmo.',
+          'Você revela letras com frequência. Antes, tente a dica do indicador: ela ensina e custa o mesmo.',
       });
     else if (maisUsada === definition)
       out.push({
@@ -71,7 +71,7 @@ export function feedbackJogador(e: EstatisticasJogador): Feedback[] {
         tom: 'dica',
         titulo: 'De olho nos indicadores',
         texto:
-          'Você pede muito o truque. Procure palavras como "bagunçado", "dentro de" ou "sem": elas dizem o que fazer.',
+          'Você pede muito a dica do indicador. Procure palavras como "bagunçado", "dentro de" ou "sem": elas dizem o que fazer.',
       });
     else
       out.push({
@@ -112,7 +112,7 @@ export function feedbackJogador(e: EstatisticasJogador): Feedback[] {
     out.push({
       tom: 'dica',
       titulo: 'Continue jogando',
-      texto: 'Com mais algumas charadas a gente consegue dizer em que tipo de truque você brilha.',
+      texto: 'Com mais algumas charadas a gente consegue dizer em que tipo de charada você brilha.',
     });
   return out.slice(0, 4);
 }

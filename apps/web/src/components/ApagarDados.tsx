@@ -21,7 +21,10 @@ export function ApagarDados() {
   };
 
   return (
-    <section className="mt-8 rounded-xl border border-linha bg-cartao p-4 text-sm">
+    <section
+      id="dados"
+      className="mt-8 scroll-mt-6 rounded-xl border border-linha bg-cartao p-4 text-sm"
+    >
       <h2 className="font-semibold">Seus dados</h2>
       <p className="mt-1 text-lapis">
         Guardamos só suas partidas e palpites, ligados a um código anônimo deste aparelho.

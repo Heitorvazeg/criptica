@@ -165,7 +165,7 @@ function Painel({ perfil: p }: { perfil: EstatisticasJogador }) {
             />
           </Secao>
 
-          <Secao titulo="Por tipo de truque" nota="% resolvidas">
+          <Secao titulo="Por tipo de charada" nota="% resolvidas">
             <ul className="grid gap-2.5">
               {p.byType.map((t) => (
                 <LinhaRecorte key={t.type} rotulo={NOME_TIPO[t.type]} r={t} />
@@ -196,7 +196,7 @@ function Painel({ perfil: p }: { perfil: EstatisticasJogador }) {
           <Secao titulo="Dicas que você abre" nota="em quantas partidas">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Dica cor="bg-def" rotulo="Definição" n={p.hintUsage.definition} />
-              <Dica cor="bg-ind" rotulo="Truque" n={p.hintUsage.trick} />
+              <Dica cor="bg-ind" rotulo="Indicador" n={p.hintUsage.trick} />
               <Dica cor="bg-mat" rotulo="Matéria-prima" n={p.hintUsage.fodder} />
               <Dica cor="bg-lig" rotulo="Letras" n={p.hintUsage.letters} />
             </div>
@@ -241,8 +241,8 @@ function Painel({ perfil: p }: { perfil: EstatisticasJogador }) {
                 </li>
               ))}
             </ul>
-            <Link href="/arquivo" className="link-grifo mt-3 inline-block text-sm">
-              Ver todas no arquivo
+            <Link href="/acervo" className="link-grifo mt-3 inline-block text-sm">
+              Ver todas no acervo
             </Link>
           </Secao>
         </>

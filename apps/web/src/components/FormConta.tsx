@@ -29,6 +29,10 @@ export function FormConta({ modo }: { modo: Modo }) {
     e.preventDefault();
     setErro(null);
     const campos = Object.fromEntries(new FormData(e.currentTarget));
+    if (criar && campos.password !== campos.confirmar) {
+      setErro('As senhas não conferem.');
+      return;
+    }
     const r = (criar ? cadastroSchema : loginSchema).safeParse(campos);
     if (!r.success) {
       setErro(r.error.issues[0]?.message ?? 'Confira os campos.');
@@ -70,6 +74,14 @@ export function FormConta({ modo }: { modo: Modo }) {
         autoComplete={criar ? 'new-password' : 'current-password'}
         dica={criar ? `Pelo menos ${SENHA_MIN} caracteres.` : undefined}
       />
+      {criar && (
+        <Campo
+          rotulo="Confirmar senha"
+          nome="confirmar"
+          type="password"
+          autoComplete="new-password"
+        />
+      )}
 
       <p role="alert" aria-live="polite" className="min-h-5 text-sm text-[#a33a3a]">
         {erro}

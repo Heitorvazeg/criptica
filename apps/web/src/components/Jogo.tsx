@@ -16,7 +16,7 @@ import { Caixas } from './Caixas';
 import { Icone } from './Logo';
 import { PistaGrifada, type Trecho } from './PistaGrifada';
 import { Teclado } from './Teclado';
-import { BotaoVoltar } from './Topo';
+import { BotaoVoltar } from './BotaoVoltar';
 
 /** As três dicas. Cada uma pode ser aberta a qualquer momento, em qualquer ordem. */
 const DICAS: { step: DegrauDica; nome: string; pergunta: string; cor: string; fundo: string }[] = [
@@ -27,7 +27,13 @@ const DICAS: { step: DegrauDica; nome: string; pergunta: string; cor: string; fu
     cor: 'bg-def',
     fundo: 'bg-def/45',
   },
-  { step: 2, nome: 'Truque', pergunta: 'Qual é o truque?', cor: 'bg-ind', fundo: 'bg-ind/45' },
+  {
+    step: 2,
+    nome: 'Indicador',
+    pergunta: 'Qual é o indicador?',
+    cor: 'bg-ind',
+    fundo: 'bg-ind/45',
+  },
   {
     step: 3,
     nome: 'Matéria-prima',

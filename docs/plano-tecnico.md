@@ -127,7 +127,7 @@ O front usa App Router, pensado primeiro para celular. A pista chega renderizada
 | Rota                | Conteúdo                                                                                                    |
 | ------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `/`                 | Início: pista do dia em destaque, sequência, últimos dias e "Para hoje"                                     |
-| `/arquivo`          | Calendário do mês com as estrelas de cada pista já jogada                                                   |
+| `/acervo`           | Calendário do mês com as estrelas de cada charada já jogada (`/arquivo` redireciona)                        |
 | `/charada/[numero]` | Tela de jogo (charada de hoje ou do arquivo): caixas, teclado, dicas, explicação e estatísticas ao terminar |
 | `/como-jogar`       | Tipos de pista, indicadores e glossário de abreviações (conteúdo do guia em PDF)                            |
 | `/estatisticas`     | Sequência atual e recorde, distribuição de estrelas, pistas jogadas                                         |
@@ -136,7 +136,7 @@ O front usa App Router, pensado primeiro para celular. A pista chega renderizada
 
 Decisões de implementação:
 
-- **Identidade:** na primeira visita o front gera um UUID e guarda em `localStorage` e num cookie. O cookie permite ao servidor saber o jogador na renderização das páginas pessoais (`/arquivo`, `/estatisticas`), que não vão para cache compartilhado.
+- **Identidade:** na primeira visita o front gera um UUID e guarda em `localStorage` e num cookie. O cookie permite ao servidor saber o jogador na renderização das páginas pessoais (`/acervo`, `/conta`), que não vão para cache compartilhado.
 - **Estado do jogo:** a API é a fonte da verdade. O front guarda uma cópia em `localStorage` para mostrar a partida instantaneamente ao reabrir, e sincroniza logo em seguida.
 - **Chamadas:** TanStack Query, com tipos vindos do `shared`.
 - **Cache da pista do dia:** `/` e `/charada/[numero]` são renderizadas sem dados do jogador, por isso pode ficar em cache curto (60 s) na CDN: não contém a resposta nem nada pessoal. O estado da partida é buscado no cliente. A troca à meia-noite acontece sozinha quando o cache expira.

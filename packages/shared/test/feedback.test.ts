@@ -23,7 +23,7 @@ const base: EstatisticasJogador = {
 
 describe('feedbackJogador', () => {
   it('sem partidas, convida a jogar', () => {
-    expect(feedbackJogador(base)[0]?.titulo).toBe('Primeira pista');
+    expect(feedbackJogador(base)[0]?.titulo).toBe('Primeira charada');
   });
 
   it('aponta o tipo forte e o tipo a treinar', () => {

@@ -73,7 +73,7 @@ const PECAS: { papel: Papel; nome: string; texto: string }[] = [
     papel: 'definition',
     nome: 'Definição',
     texto:
-      'Um sinônimo ou descrição direta da resposta. Fica sempre no começo ou no fim da pista, nunca no meio.',
+      'Um sinônimo ou descrição direta da resposta. Fica sempre no começo ou no fim da charada, nunca no meio.',
   },
   {
     papel: 'fodder',
@@ -117,8 +117,8 @@ function Anatomia() {
   return (
     <>
       <p>
-        Toda pista tem <b>duas formas de chegar à mesma resposta</b>: uma definição normal e um jogo
-        de palavras que monta a resposta letra por letra. Toque nas peças para grifar.
+        Toda charada tem <b>duas formas de chegar à mesma resposta</b>: uma definição normal e um
+        jogo de palavras que monta a resposta letra por letra. Toque nas peças para grifar.
       </p>
       <div className="pautado mt-4 rounded-2xl rounded-tr-none border border-linha bg-cartao px-5 py-4 text-[clamp(20px,5vw,26px)] shadow-sm">
         <PistaViva
@@ -234,7 +234,7 @@ function Anatomia() {
 
 const REGRAS = [
   ['Justiça', 'Toda letra da resposta é explicada pelo jogo de palavras. Nada sobra, nada falta.'],
-  ['Definição na ponta', 'Começo ou fim da pista. Nunca no meio.'],
+  ['Definição na ponta', 'Começo ou fim da charada. Nunca no meio.'],
   [
     'Definição exata',
     'Mesma classe e número da resposta. "Militar" serve para SOLDADO; "militares", não.',
@@ -248,8 +248,8 @@ function Regras() {
   return (
     <>
       <p className="text-lapis">
-        Toda pista da Críptica segue estas regras. Elas são a sua garantia de que existe um caminho
-        justo até a resposta.
+        Toda charada da Críptica segue estas regras. Elas são a sua garantia de que existe um
+        caminho justo até a resposta.
       </p>
       <ol className="mt-4 grid gap-2 sm:grid-cols-2">
         {REGRAS.map(([t, d], i) => (
@@ -281,7 +281,7 @@ const FAMILIAS: { letra: string; nome: string; resumo: string; tipos: Tipo[] }[]
   {
     letra: 'A',
     nome: 'Mexer nas letras',
-    resumo: 'A resposta já está escrita na pista; basta reorganizar ou recortar.',
+    resumo: 'A resposta já está escrita na charada; basta reorganizar ou recortar.',
     tipos: [
       {
         nome: 'Anagrama',
@@ -448,7 +448,7 @@ function Tipos() {
   return (
     <>
       <p className="text-lapis">
-        São 12 truques, em três famílias. Pistas difíceis combinam dois ou três.
+        São 12 truques, em três famílias. Charadas difíceis combinam dois ou três.
       </p>
       <div role="tablist" className="mt-4 grid grid-cols-3 gap-2">
         {FAMILIAS.map((x, i) => (
@@ -516,7 +516,7 @@ const TREINOS: Treino[] = [
       { span: 'se esconde no', role: 'indicator' },
       { span: 'recado para Raquel', role: 'fodder' },
     ],
-    truque: 'Palavra escondida: a resposta está escrita dentro da pista.',
+    truque: 'Palavra escondida: a resposta está escrita dentro da charada.',
     materia: 'Olhe com atenção para "para Raquel".',
     explicacao: 'Em "pARA RAquel" está escondida ARARA.',
   },
@@ -675,7 +675,7 @@ function DicasEstrelas() {
   return (
     <>
       <p className="text-lapis">
-        As dicas não entregam a resposta: cada uma revela uma peça da pista. Abra só a que você
+        As dicas não entregam a resposta: cada uma revela uma peça da charada. Abra só a que você
         quiser, na ordem que quiser.
       </p>
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
@@ -720,11 +720,11 @@ function DicasEstrelas() {
           letras nem conta.
         </li>
         <li>
-          <b>Sequência.</b> Continua sempre que você resolve a pista do dia, com ou sem ajudas.
+          <b>Sequência.</b> Continua sempre que você resolve a charada do dia, com ou sem ajudas.
           Quebra se você ver a resposta ou pular um dia.
         </li>
         <li>
-          <b>Arquivo.</b> Pistas antigas valem estrelas, mas não contam para a sequência.
+          <b>Arquivo.</b> Charadas antigas valem estrelas, mas não contam para a sequência.
         </li>
       </ul>
     </>
@@ -936,13 +936,13 @@ export function ComoJogar() {
         ))}
       </nav>
 
-      <Secao id="anatomia" numero={1} titulo="A anatomia de uma pista">
+      <Secao id="anatomia" numero={1} titulo="A anatomia de uma charada">
         <Anatomia />
       </Secao>
       <Secao id="regras" numero={2} titulo="Regras de ouro">
         <Regras />
       </Secao>
-      <Secao id="tipos" numero={3} titulo="Os tipos de pista">
+      <Secao id="tipos" numero={3} titulo="Os tipos de charada">
         <Tipos />
       </Secao>
       <Secao id="treino" numero={4} titulo="Treine aqui">
@@ -961,7 +961,7 @@ export function ComoJogar() {
       <div className="mt-12 rounded-2xl rounded-tr-none border border-linha bg-cartao p-5 text-center shadow-sm">
         <p className="font-serif text-xl">Pronto para a de hoje?</p>
         <Link href="/" className="botao-primario mt-3 inline-block min-w-48 px-6 py-3">
-          Resolver a pista do dia
+          Resolver a charada do dia
         </Link>
       </div>
     </>

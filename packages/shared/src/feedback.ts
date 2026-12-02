@@ -20,9 +20,9 @@ export function feedbackJogador(e: EstatisticasJogador): Feedback[] {
     return [
       {
         tom: 'dica',
-        titulo: 'Primeira pista',
+        titulo: 'Primeira charada',
         texto:
-          'Resolva a pista de hoje para começar seu perfil. Toda pista tem uma definição na ponta: comece por ela.',
+          'Resolva a charada de hoje para começar seu perfil. Toda charada tem uma definição na ponta: comece por ela.',
       },
     ];
   }
@@ -36,7 +36,7 @@ export function feedbackJogador(e: EstatisticasJogador): Feedback[] {
     out.push({
       tom: 'forte',
       titulo: `Craque em ${NOME_TIPO[melhor.type].toLowerCase()}`,
-      texto: `Média de ${melhor.avgStars.toFixed(1).replace('.', ',')} estrelas em ${melhor.played} pistas desse tipo.`,
+      texto: `Média de ${melhor.avgStars.toFixed(1).replace('.', ',')} estrelas em ${melhor.played} charadas desse tipo.`,
     });
   }
 
@@ -64,7 +64,7 @@ export function feedbackJogador(e: EstatisticasJogador): Feedback[] {
         tom: 'dica',
         titulo: 'Caçando a definição',
         texto:
-          'A definição está sempre no começo ou no fim da pista. Teste as duas pontas antes de pedir ajuda.',
+          'A definição está sempre no começo ou no fim da charada. Teste as duas pontas antes de pedir ajuda.',
       });
     else if (maisUsada === trick)
       out.push({
@@ -112,7 +112,7 @@ export function feedbackJogador(e: EstatisticasJogador): Feedback[] {
     out.push({
       tom: 'dica',
       titulo: 'Continue jogando',
-      texto: 'Com mais algumas pistas a gente consegue dizer em que tipo de truque você brilha.',
+      texto: 'Com mais algumas charadas a gente consegue dizer em que tipo de truque você brilha.',
     });
   return out.slice(0, 4);
 }

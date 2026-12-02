@@ -80,7 +80,7 @@ export function Calendario() {
             {isLoading
               ? 'Carregando…'
               : itens.length === 0
-                ? 'Nenhuma pista neste mês'
+                ? 'Nenhuma charada neste mês'
                 : `${resolvidas} de ${itens.length} resolvidas · ${estrelas} ★`}
           </p>
         </div>

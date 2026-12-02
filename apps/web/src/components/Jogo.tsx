@@ -53,7 +53,7 @@ function detalheDaDica(d: ConteudoDica): React.ReactNode {
   if (d.step === 1)
     return (
       <>
-        Grifada e sublinhada na pista: <b>{aspas(d.spans)}</b>.
+        Grifada e sublinhada na charada: <b>{aspas(d.spans)}</b>.
       </>
     );
   if (d.step === 2)

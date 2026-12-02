@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useUsuario } from '@/lib/sessao';
 
 /** Telas que já ocupam o pé da página (teclado do jogo) ou não são do jogador. */
-const ESCONDER_EM = ['/pista/', '/admin'];
+const ESCONDER_EM = ['/charada/', '/admin'];
 
 const traco = {
   fill: 'none',

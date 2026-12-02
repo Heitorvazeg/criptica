@@ -9,7 +9,7 @@ export default function Arquivo() {
     <main className="mx-auto max-w-xl px-4 py-6">
       <Topo voltar>
         <h1 className="font-serif text-2xl leading-tight">Arquivo</h1>
-        <p className="truncate text-xs text-lapis">Todas as pistas já publicadas</p>
+        <p className="truncate text-xs text-lapis">Todas as charadas já publicadas</p>
       </Topo>
       <Calendario />
       <p className="mt-4 text-center text-xs text-lapis">

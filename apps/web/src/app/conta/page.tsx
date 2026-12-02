@@ -134,7 +134,7 @@ function Painel({ perfil: p }: { perfil: EstatisticasJogador }) {
       <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl border border-linha bg-cartao px-4 py-3 text-sm sm:grid-cols-4">
         <Mini rotulo="Tempo mediano" valor={tempo(p.medianMs)} />
         <Mini rotulo="Mais rápida" valor={tempo(p.fastestMs)} />
-        <Mini rotulo="Ajudas por pista" valor={p.avgHelps === null ? '–' : decimal(p.avgHelps)} />
+        <Mini rotulo="Ajudas por charada" valor={p.avgHelps === null ? '–' : decimal(p.avgHelps)} />
         <Mini rotulo="Palpites errados" valor={String(p.wrongGuesses)} />
       </dl>
 
@@ -146,7 +146,7 @@ function Painel({ perfil: p }: { perfil: EstatisticasJogador }) {
         </div>
         {p.played === 0 && (
           <Link href="/" className="botao-primario mt-3 block py-3 text-center">
-            Resolver a pista de hoje
+            Resolver a charada de hoje
           </Link>
         )}
       </Secao>
@@ -172,7 +172,7 @@ function Painel({ perfil: p }: { perfil: EstatisticasJogador }) {
               ))}
             </ul>
             <Link href="/como-jogar#tipos" className="link-grifo mt-3 inline-block text-sm">
-              Rever os tipos de pista
+              Rever os tipos de charada
             </Link>
           </Secao>
 
@@ -207,7 +207,7 @@ function Painel({ perfil: p }: { perfil: EstatisticasJogador }) {
               {p.recent.map((r) => (
                 <li key={r.number} className="min-w-0">
                   <Link
-                    href={`/pista/${r.number}`}
+                    href={`/charada/${r.number}`}
                     className="cartao-link flex items-center gap-3 rounded-xl p-3"
                   >
                     <span className="caixa h-10 w-9 shrink-0 border-grafite text-xs">

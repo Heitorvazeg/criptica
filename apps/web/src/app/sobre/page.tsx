@@ -16,13 +16,13 @@ export default function Sobre() {
         </h1>
       </Topo>
       <p className="mt-6 font-serif text-lg leading-relaxed">
-        A CRÍPTICA publica uma pista críptica por dia, em português. Cada pista é uma frase comum
-        que, grifada do jeito certo, revela outra coisa.
+        A CRÍPTICA publica uma charada críptica por dia, em português. Cada charada é uma frase
+        comum que, grifada do jeito certo, revela outra coisa.
       </p>
       <p className="mt-3 text-lapis">
-        Pistas crípticas são tradição nas palavras cruzadas em inglês. Aqui elas são escritas direto
-        em português, com os jogos de palavras que a nossa língua permite: anagramas, palavras
-        escondidas, sons parecidos e muito mais.
+        Charadas crípticas são tradição nas palavras cruzadas em inglês. Aqui elas são escritas
+        direto em português, com os jogos de palavras que a nossa língua permite: anagramas,
+        palavras escondidas, sons parecidos e muito mais.
       </p>
 
       <div className="mt-6 grid gap-2.5 sm:grid-cols-2">

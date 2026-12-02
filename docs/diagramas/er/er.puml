@@ -79,6 +79,7 @@ entity "plays" as plays {
   finished_at : timestamptz?
   outcome : PlayOutcome?
   hints_used : smallint = 0
+  hint_steps : smallint[] = {}
   letters_revealed : smallint = 0
   wrong_guesses : int = 0
   duration_ms : int?

@@ -12,6 +12,21 @@ function mes(d: Date) {
 }
 
 /**
+ * Charadas deste mês e do anterior, com o desfecho do jogador. A mesma chave serve a todos os
+ * cartões da página inicial, então a busca acontece uma vez só.
+ */
+export function useRecentes() {
+  const agora = new Date();
+  const antes = new Date(agora.getFullYear(), agora.getMonth() - 1, 1);
+  const consulta = useQuery({
+    queryKey: ['recentes', mes(agora)],
+    queryFn: async () => [...(await api.arquivo(mes(antes))), ...(await api.arquivo(mes(agora)))],
+  });
+  const hojeIso = `${mes(agora)}-${String(agora.getDate()).padStart(2, '0')}`;
+  return { ...consulta, hojeIso };
+}
+
+/**
  * Sequência: dias seguidos resolvidos, contando para trás. A charada de hoje soma se já foi
  * resolvida; ainda não jogada, não quebra a sequência.
  */
@@ -37,12 +52,7 @@ const fundo = (s: number | null) =>
 /** Últimos dias e sequência. Dados do jogador, por isso carregados no cliente. */
 export function DiasRecentes() {
   const agora = new Date();
-  const antes = new Date(agora.getFullYear(), agora.getMonth() - 1, 1);
-  const { data } = useQuery({
-    queryKey: ['recentes', mes(agora)],
-    queryFn: async () => [...(await api.arquivo(mes(antes))), ...(await api.arquivo(mes(agora)))],
-  });
-  const hojeIso = `${mes(agora)}-${String(agora.getDate()).padStart(2, '0')}`;
+  const { data, hojeIso } = useRecentes();
   const itens = data ?? [];
   const deHoje = itens.find((it) => it.publishDate === hojeIso);
   const passados = itens.filter((it) => it.publishDate < hojeIso);

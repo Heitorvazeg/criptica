@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { TREINOS } from '@criptica/shared';
 import { DiasRecentes } from '@/components/DiasRecentes';
+import { ConviteConta, ProximaCharada, SugestaoAcervo } from '@/components/ParaHoje';
 import { PistaGrifada } from '@/components/PistaGrifada';
 import { Topo } from '@/components/Topo';
 import { pistaDeHoje } from '@/lib/api-servidor';
@@ -67,18 +68,23 @@ export default async function Inicio() {
 
       <main className="mx-auto max-w-xl px-4 pt-6">
         <h2 className="mb-3 font-semibold">Para hoje</h2>
-        <Link href="/como-jogar#treino" className="cartao-link flex gap-3.5 rounded-xl p-4">
-          <span className="caixa size-8 shrink-0 border-grafite text-sm">?</span>
-          <span>
-            <span className="block text-xs text-lapis">Como jogar · aprenda o anagrama</span>
-            <PistaGrifada
-              className="text-lg"
-              texto={TREINOS[0]!.texto}
-              enumeracao={TREINOS[0]!.enumeracao}
-              trechos={TREINOS[0]!.trechos}
-            />
-          </span>
-        </Link>
+        <div className="flex flex-col gap-3">
+          <ConviteConta />
+          <SugestaoAcervo />
+          <Link href="/como-jogar#treino" className="cartao-link flex gap-3.5 rounded-xl p-4">
+            <span className="caixa size-8 shrink-0 border-grafite text-sm">?</span>
+            <span>
+              <span className="block text-xs text-lapis">Como jogar · aprenda o anagrama</span>
+              <PistaGrifada
+                className="text-lg"
+                texto={TREINOS[0]!.texto}
+                enumeracao={TREINOS[0]!.enumeracao}
+                trechos={TREINOS[0]!.trechos}
+              />
+            </span>
+          </Link>
+          <ProximaCharada />
+        </div>
       </main>
     </>
   );

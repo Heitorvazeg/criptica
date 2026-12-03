@@ -1,19 +1,28 @@
 import type { Metadata, Viewport } from 'next';
-import { Fira_Sans, Literata } from 'next/font/google';
+import localFont from 'next/font/local';
 import { MenuInferior } from '@/components/MenuInferior';
 import { RastreadorNavegacao } from '@/components/RastreadorNavegacao';
 import { Providers } from './providers';
 import './globals.css';
 
-const fira = Fira_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+// Fontes servidas do próprio repositório (subconjunto latin do Google Fonts) para
+// o build não depender da rede: o next/font/google falha quando o download oscila.
+const fira = localFont({
+  src: [
+    { path: './fonts/fira-sans-latin-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/fira-sans-latin-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/fira-sans-latin-600.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/fira-sans-latin-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-fira',
+  display: 'swap',
 });
-const literata = Literata({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const literata = localFont({
+  src: './fonts/literata-latin-var.woff2',
+  weight: '400 600',
+  style: 'normal',
   variable: '--font-literata',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {

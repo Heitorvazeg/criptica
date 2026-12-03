@@ -92,24 +92,24 @@ Pastas de `apps/api/src`: `common` (erros com código, filtro, logs, limites, pi
 
 Toda resposta de erro tem um `code` estável (`packages/shared/src/erros.ts`), e o front decide pelo código, nunca pela mensagem.
 
-| Rota                            | Faz                                                                                               | Devolve                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `GET /v1/clues/today`           | Pista do dia no horário de Brasília                                                               | `id`, `number`, `text`, `enumeration`, sem resposta                                    |
-| `GET /v1/clues/:number`         | Pista do arquivo, só se `publish_date <= hoje`                                                    | Igual à de cima                                                                        |
-| `GET /v1/archive?month=2027-01` | Lista do mês, só pistas publicadas até ontem                                                      | Número, data e estrelas do jogador em cada pista                                       |
-| `POST /v1/plays`                | Cria ou retoma a partida do jogador naquela pista                                                 | Estado: dicas já usadas, letras reveladas, se terminou                                 |
-| `GET /v1/plays/:id`             | Estado atual da partida                                                                           | Igual ao de cima                                                                       |
-| `POST /v1/plays/:id/hint`       | Uma dica (`step`, com `step: 1–3` em qualquer ordem) ou uma letra (`letter`)                      | Conteúdo da dica: trechos destacados, tipo, trocas                                     |
-| `POST /v1/plays/:id/guess`      | Confere o palpite normalizado; com número errado de letras é recusado (422) sem contar nem gravar | `correct: false`, ou a resposta completa e a explicação                                |
-| `POST /v1/plays/:id/reveal`     | Encerra como revelada                                                                             | Resposta, marcações e explicação                                                       |
-| `GET /v1/clues/:number/stats`   | Estatísticas do dia                                                                               | Só para quem já terminou a partida                                                     |
-| `DELETE /v1/players/me`         | Botão "apagar meus dados"                                                                         | 204; remove jogador, partidas e palpites                                               |
-| `/v1/admin/clues`               | CRUD, revisão e agendamento                                                                       | Conta `admin` ou chave de API (servidor do Next); o Caddy bloqueia `/v1/admin` de fora |
-| `POST /v1/auth/signup`          | Cria conta (papel `player`) e entra; leva o jogador do aparelho                                   | Access token (15 min), refresh token, usuário e o `playerId` que o aparelho deve usar  |
-| `POST /v1/auth/login`           | Entra; partidas anônimas do aparelho passam para a conta                                          | Igual ao de cima; senha errada e e-mail inexistente dão a mesma resposta               |
-| `POST /v1/auth/refresh`         | Novo access token                                                                                 | Igual ao de cima; sessão expira após 90 dias sem uso                                   |
-| `POST /v1/auth/logout`          | Revoga a sessão                                                                                   | 204                                                                                    |
-| `GET /v1/auth/me`               | Conta logada                                                                                      | Nome, e-mail e papel                                                                   |
+| Rota                            | Faz                                                                                               | Devolve                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `GET /v1/clues/today`           | Pista do dia no horário de Brasília                                                               | `id`, `number`, `text`, `enumeration`, sem resposta                                                          |
+| `GET /v1/clues/:number`         | Pista do arquivo, só se `publish_date <= hoje`                                                    | Igual à de cima                                                                                              |
+| `GET /v1/archive?month=2027-01` | Lista do mês, só pistas publicadas até ontem                                                      | Número, data e estrelas do jogador em cada pista                                                             |
+| `POST /v1/plays`                | Cria ou retoma a partida do jogador naquela pista                                                 | Estado: dicas já usadas, letras reveladas, se terminou                                                       |
+| `GET /v1/plays/:id`             | Estado atual da partida                                                                           | Igual ao de cima                                                                                             |
+| `POST /v1/plays/:id/hint`       | Uma dica (`step`, com `step: 1–3` em qualquer ordem) ou uma letra (`letter`)                      | Conteúdo da dica: trechos destacados, tipo, trocas                                                           |
+| `POST /v1/plays/:id/guess`      | Confere o palpite normalizado; com número errado de letras é recusado (422) sem contar nem gravar | `correct: false`, ou a resposta completa e a explicação                                                      |
+| `POST /v1/plays/:id/reveal`     | Encerra como revelada                                                                             | Resposta, marcações e explicação                                                                             |
+| `GET /v1/clues/:number/stats`   | Estatísticas do dia                                                                               | Só para quem já terminou a partida                                                                           |
+| `DELETE /v1/players/me`         | Botão "apagar meus dados"                                                                         | 204; remove jogador, partidas e palpites                                                                     |
+| `/v1/admin/clues`               | CRUD, revisão e agendamento                                                                       | Conta `admin` (painel, via servidor do Next) ou chave de API (scripts); o Caddy bloqueia `/v1/admin` de fora |
+| `POST /v1/auth/signup`          | Cria conta (papel `player`) e entra; leva o jogador do aparelho                                   | Access token (15 min), refresh token, usuário e o `playerId` que o aparelho deve usar                        |
+| `POST /v1/auth/login`           | Entra; partidas anônimas do aparelho passam para a conta                                          | Igual ao de cima; senha errada e e-mail inexistente dão a mesma resposta                                     |
+| `POST /v1/auth/refresh`         | Novo access token                                                                                 | Igual ao de cima; sessão expira após 90 dias sem uso                                                         |
+| `POST /v1/auth/logout`          | Revoga a sessão                                                                                   | 204                                                                                                          |
+| `GET /v1/auth/me`               | Conta logada                                                                                      | Nome, e-mail e papel                                                                                         |
 
 Regras de segurança e consistência:
 
@@ -143,7 +143,7 @@ Decisões de implementação:
 - **Estilo:** Tailwind CSS. Identidade visual própria, sem copiar a do Minute Cryptic.
 - **Compartilhar:** Web Share API no celular, cópia para a área de transferência no computador. O texto nunca contém a resposta.
 - **Acessibilidade:** digitação pelo teclado físico, foco visível nas caixas, cores de destaque que não dependem só da cor (sublinhado para definição, por exemplo).
-- **Painel admin:** fica no mesmo app, sob `/admin`, protegido por middleware com senha no MVP. As chamadas a `/v1/admin` saem do servidor do Next (route handlers ou server actions), que guarda a chave de API. O ponto mais trabalhoso é a tela de marcar trechos (definição, indicador, matéria-prima) selecionando o texto da pista.
+- **Painel admin:** fica no mesmo app, sob `/admin`, e abre só para contas com papel `admin`. O navegador chama `/admin/api/*` (route handlers do Next), que repassam a `/v1/admin` pela rede interna com o token da conta; quem confere o papel é a API. A chave de API fica para scripts internos. O ponto mais trabalhoso é a tela de marcar trechos (definição, indicador, matéria-prima) selecionando o texto da pista.
 
 ## Estatísticas do dia
 

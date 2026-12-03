@@ -54,7 +54,9 @@ Em produção, ponha o domínio em `SITE_ADDRESS` (ex.: `criptica.com.br`) e `PU
 
 ### Segredos
 
-`JWT_SECRET`, `ADMIN_API_KEY`, `ADMIN_PASSWORD` e `POSTGRES_PASSWORD` vêm do `infra/.env`. Em produção, a API se recusa a subir com valores curtos, `troque-*` ou `dev-*`, e o painel `/admin` fica desligado com senha fraca.
+`JWT_SECRET`, `ADMIN_API_KEY` e `POSTGRES_PASSWORD` vêm do `infra/.env`. Em produção, a API se recusa a subir com valores curtos, `troque-*` ou `dev-*`.
+
+O painel `/admin` não tem senha própria: abre para quem entra com uma conta de papel `admin` (a do seed, `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`). O navegador chama `/admin/api/*` no Next, que repassa à API pela rede interna com o token da conta; a API confere o papel.
 
 ### Manutenção
 
@@ -87,7 +89,7 @@ Pacote novo nasce privado no GHCR. Para baixar sem login, torne cada imagem púb
 
 As mesmas imagens servem para Railway, Render ou uma VPS. Ao separar os serviços:
 
-- **Web**: `NEXT_PUBLIC_API_URL` (definida no build), `API_URL`, `ADMIN_API_KEY`, `ADMIN_PASSWORD`.
+- **Web**: `NEXT_PUBLIC_API_URL` (definida no build) e `API_URL`.
 - **API**: `DATABASE_URL`, `WEB_URL`, `JWT_SECRET`, `ADMIN_API_KEY`, `TRUST_PROXY` (atrás de proxy). Health check: `GET /health`. Rode o alvo `migrate` antes de cada versão.
 - **Uma instância da API só no MVP.** As rotinas agendadas (estatísticas a cada 5 min, fechamento à meia-noite, alerta de estoque) rodariam em dobro com mais de uma; ao escalar, proteja-as com `pg_advisory_lock`.
 

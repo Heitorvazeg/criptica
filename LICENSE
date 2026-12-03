@@ -1,0 +1,104 @@
+LICENÇA DE USO NÃO COMERCIAL DO CRÍPTICA
+Versão 1.0
+
+Copyright (c) 2026 Heitor Vaz. Todos os direitos reservados, exceto as permissões abaixo.
+
+O código-fonte deste repositório é público para que qualquer pessoa possa ver, estudar e
+jogar. Público não quer dizer livre para qualquer uso: esta licença não é de código aberto
+e não permite uso comercial.
+
+
+1. DEFINIÇÕES
+
+"Titular": Heitor Vaz, autor e detentor dos direitos sobre o Material.
+
+"Material": tudo o que está neste repositório e nas versões publicadas a partir dele,
+incluindo o código-fonte, as charadas (textos, respostas, dicas, marcações e explicações),
+os documentos, o guia de pistas, a identidade visual, o nome "Críptica" e o logotipo.
+
+"Uso recreativo": jogar, estudar, aprender e experimentar por diversão ou curiosidade, em
+caráter pessoal e sem fim lucrativo.
+
+"Uso comercial": qualquer uso que busque vantagem econômica, direta ou indireta. Por
+exemplo: vender ou licenciar o Material ou um derivado; oferecer o jogo, ou um serviço
+baseado nele, mediante pagamento, assinatura ou doação obrigatória; exibir anúncios ou
+patrocínios; coletar dados para revenda ou marketing; usá-lo como parte de produto ou
+serviço de uma empresa; ou usar as charadas para treinar ou alimentar produto comercial,
+inclusive sistemas de inteligência artificial.
+
+
+2. O QUE É PERMITIDO
+
+Sem pedir autorização e sem custo, desde que respeitadas as condições da seção 4:
+
+a) Ver, ler e estudar o Material, inclusive no GitHub ou em outra plataforma onde ele
+   esteja hospedado.
+b) Baixar, clonar e rodar o Material no seu próprio computador ou servidor para uso
+   recreativo, pessoal ou educacional.
+c) Modificar o Material para esses mesmos usos.
+d) Usar trechos curtos do código ou do texto em estudos, aulas, artigos e discussões,
+   citando a fonte.
+e) Jogar a versão oficial publicada pelo Titular e compartilhar seus resultados.
+f) Propor contribuições ao repositório (issues e pull requests).
+
+
+3. O QUE NÃO É PERMITIDO
+
+Sem autorização prévia e por escrito do Titular:
+
+a) Qualquer uso comercial do Material ou de obra derivada dele.
+b) Publicar ou hospedar uma instância do jogo aberta ao público, mesmo gratuita.
+c) Redistribuir o Material ou obra derivada, no todo ou em parte substancial, fora da
+   plataforma onde o Titular o publicou. Garfos (forks) feitos pela própria plataforma para
+   propor contribuições são permitidos.
+d) Republicar as charadas, as respostas ou o guia de pistas como coleção, em qualquer
+   meio.
+e) Usar o nome "Críptica", o logotipo ou a identidade visual de forma a sugerir que um
+   projeto, produto ou serviço é oficial ou apoiado pelo Titular.
+f) Remover ou alterar este aviso de licença e de direitos autorais.
+
+
+4. CONDIÇÕES
+
+a) Toda cópia ou obra derivada, mesmo de uso pessoal, deve manter este arquivo de licença
+   e o aviso de copyright.
+b) Obras derivadas ficam sujeitas a esta mesma licença.
+c) As permissões acabam automaticamente para quem descumprir esta licença. Elas voltam a
+   valer se o descumprimento for corrigido em até 30 dias depois de o Titular avisar.
+
+
+5. CONTRIBUIÇÕES
+
+Quem envia uma contribuição (código, charada, texto, imagem ou outro material) declara que
+tem direito de enviá-la e concede ao Titular uma licença perpétua, irrevogável, mundial,
+gratuita e não exclusiva para usar, modificar, sublicenciar e distribuir a contribuição,
+inclusive para fins comerciais. A contribuição passa a fazer parte do Material, sob esta
+licença.
+
+
+6. COMPONENTES DE TERCEIROS
+
+Bibliotecas, fontes e outros componentes de terceiros continuam sob suas próprias
+licenças, que prevalecem sobre esta para aquele componente. Por exemplo, as fontes em
+infra/caddy/manutencao/assets/fontes seguem a SIL Open Font License (arquivo OFL.txt).
+
+
+7. PEDIDOS DE AUTORIZAÇÃO
+
+Para uso comercial, hospedagem pública ou qualquer uso fora do que está permitido aqui,
+peça autorização ao Titular abrindo uma issue no repositório oficial:
+https://github.com/Heitorvazeg/criptica
+
+
+8. AUSÊNCIA DE GARANTIA
+
+O Material é fornecido "no estado em que se encontra", sem garantia de qualquer tipo,
+expressa ou implícita, inclusive de funcionamento, adequação a um fim específico ou não
+violação de direitos. Na máxima medida permitida pela lei, o Titular não responde por
+danos decorrentes do uso do Material.
+
+
+9. LEI APLICÁVEL
+
+Esta licença é regida pelas leis da República Federativa do Brasil, em especial a Lei
+nº 9.610/1998 (direitos autorais) e a Lei nº 9.609/1998 (programas de computador).

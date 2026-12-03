@@ -19,7 +19,8 @@ espera 200 /
 espera 200 /charada/1
 espera 200 /docs
 espera 404 /v1/admin/clues   # admin da API não sai pelo Caddy
-espera 401 /admin            # painel exige senha
+espera 200 /admin                 # página do painel (sem dados)
+espera 401 /admin/api/clues       # dados do painel exigem conta admin
 espera 401 /v1/auth/me       # conta exige token
 espera 200 /entrar
 espera 200 /_manutencao/fontes/literata-latin-400-normal.woff2

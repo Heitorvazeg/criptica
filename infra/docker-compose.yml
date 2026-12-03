@@ -72,8 +72,6 @@ services:
     restart: unless-stopped
     environment:
       API_URL: http://api:4000
-      ADMIN_API_KEY: ${ADMIN_API_KEY:?rode infra/scripts/gerar-segredos.sh}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?rode infra/scripts/gerar-segredos.sh}
     expose:
       - '3000'
     depends_on:

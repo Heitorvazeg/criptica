@@ -31,8 +31,14 @@ export class ErroApi extends Error {
   }
 }
 
-async function bruto(caminho: string, init: RequestInit, token?: string): Promise<Response> {
-  return fetch(`${API_PUBLICA}${caminho}`, {
+/** `base` vazia = mesma origem (rotas do próprio Next, como as do painel admin). */
+async function bruto(
+  caminho: string,
+  init: RequestInit,
+  token?: string,
+  base: string = API_PUBLICA,
+): Promise<Response> {
+  return fetch(`${base}${caminho}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
@@ -81,16 +87,20 @@ async function tokenAtual(): Promise<string | undefined> {
   return (await renovarToken()) ?? undefined;
 }
 
-async function chamar<T>(caminho: string, init: RequestInit = {}): Promise<T> {
-  let res = await bruto(caminho, init, await tokenAtual());
+async function chamar<T>(
+  caminho: string,
+  init: RequestInit = {},
+  base: string = API_PUBLICA,
+): Promise<T> {
+  let res = await bruto(caminho, init, await tokenAtual(), base);
   if (res.status === 401 && lerSessao()) {
     const erro = await paraErro(res.clone());
     if (erro.code === 'TOKEN_EXPIRADO') {
       const novo = await renovarToken();
-      res = await bruto(caminho, init, novo ?? undefined);
+      res = await bruto(caminho, init, novo ?? undefined, base);
     } else if (erro.code === 'SESSAO_INVALIDA') {
       limparSessao();
-      res = await bruto(caminho, init);
+      res = await bruto(caminho, init, undefined, base);
     }
   }
   if (!res.ok) throw await paraErro(res);
@@ -134,4 +144,23 @@ export const conta = {
       }).catch(() => undefined);
     }
   },
+};
+
+/** Charada como o painel admin lista (com a resposta). */
+export interface PistaAdmin {
+  number: number;
+  publishDate: string | null;
+  text: string;
+  enumeration: string;
+  answer: string;
+  difficulty: number;
+  status: string;
+}
+
+/**
+ * Painel admin. Passa pelo servidor do Next (/admin/api/*), porque o Caddy bloqueia /v1/admin
+ * de fora. Quem decide o acesso é a API, pelo papel da conta no token.
+ */
+export const admin = {
+  pistas: () => chamar<PistaAdmin[]>('/admin/api/clues', {}, ''),
 };

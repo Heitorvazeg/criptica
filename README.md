@@ -51,3 +51,7 @@ pnpm dev                                # web em :3000, API em :4000 (docs em :4
 - Código em inglês nos nomes do banco e da API (padrão do ecossistema); regras de domínio, comentários e interface em português.
 - `answer_norm` é sempre gravada pela API com `normalizar()`.
 - A resposta só sai da API quando a partida termina.
+
+## Licença
+
+Código e conteúdo (charadas, guia, identidade visual) sob a [Licença de Uso Não Comercial do Críptica](LICENSE): pode ver, estudar, rodar e modificar para uso pessoal e recreativo; uso comercial, hospedagem pública e redistribuição exigem autorização. Não é uma licença de código aberto.

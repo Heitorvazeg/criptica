@@ -50,17 +50,17 @@ O que já foi decidido e vale como regra, técnica e de negócio. Cada item diz 
 
 ## Segurança e privacidade
 
-| Decisão                                                                                                                                                                | Onde                                                    |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| A resposta e a explicação só saem da API quando a partida termina (acerto ou revelação).                                                                               | E2E `apps/api/test/resposta-nao-vaza.e2e-spec.ts`       |
-| `answer_norm` é gravada só pela API com `normalizar()`, nunca à mão.                                                                                                   | `admin.service.ts`                                      |
-| Limite de 30 palpites por minuto por jogador e IP; login e cadastro, 10 por minuto e 50 por hora.                                                                      | `play.controller.ts`, `auth.controller.ts`              |
-| Access token de 15 min; sessão (refresh) expira após 90 dias sem uso; senha com bcrypt custo 12. Login com e-mail inexistente e com senha errada dão a mesma resposta. | `apps/api/src/auth/auth.constants.ts`, `credenciais.ts` |
-| A API recusa subir com segredo curto ou de exemplo.                                                                                                                    | `apps/api/src/core/config/segredos.ts`                  |
-| `/v1/admin` só é chamado pelo servidor do Next com chave de API; o Caddy responde 404 para quem vem de fora.                                                           | `infra/caddy/Caddyfile`                                 |
-| Sem IP no banco (só em memória, para os limites); sem rastreadores de terceiros.                                                                                       | Plano, "LGPD"                                           |
-| "Apagar meus dados" remove o jogador, as partidas e os palpites.                                                                                                       | `DELETE /v1/players/me`                                 |
-| Segredos só em `.env` e `infra/.env`, nunca no repositório.                                                                                                            | `.gitignore`, `infra/scripts/gerar-segredos.sh`         |
+| Decisão                                                                                                                                                                                                                                          | Onde                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| A resposta e a explicação só saem da API quando a partida termina (acerto ou revelação).                                                                                                                                                         | E2E `apps/api/test/resposta-nao-vaza.e2e-spec.ts`                    |
+| `answer_norm` é gravada só pela API com `normalizar()`, nunca à mão.                                                                                                                                                                             | `admin.service.ts`                                                   |
+| Limite de 30 palpites por minuto por jogador e IP; login e cadastro, 10 por minuto e 50 por hora.                                                                                                                                                | `play.controller.ts`, `auth.controller.ts`                           |
+| Access token de 15 min; sessão (refresh) expira após 90 dias sem uso; senha com bcrypt custo 12. Login com e-mail inexistente e com senha errada dão a mesma resposta.                                                                           | `apps/api/src/auth/auth.constants.ts`, `credenciais.ts`              |
+| A API recusa subir com segredo curto ou de exemplo.                                                                                                                                                                                              | `apps/api/src/core/config/segredos.ts`                               |
+| O painel `/admin` abre só para conta com papel `admin`, sem senha própria. O navegador chama `/admin/api/*` no Next, que repassa a `/v1/admin` com o token da conta; a API confere o papel. O Caddy responde 404 para `/v1/admin` vindo de fora. | `apps/web/src/app/admin/api/`, `AdminGuard`, `infra/caddy/Caddyfile` |
+| Sem IP no banco (só em memória, para os limites); sem rastreadores de terceiros.                                                                                                                                                                 | Plano, "LGPD"                                                        |
+| "Apagar meus dados" remove o jogador, as partidas e os palpites.                                                                                                                                                                                 | `DELETE /v1/players/me`                                              |
+| Segredos só em `.env` e `infra/.env`, nunca no repositório.                                                                                                                                                                                      | `.gitignore`, `infra/scripts/gerar-segredos.sh`                      |
 
 ## Infra e CI
 
@@ -74,8 +74,9 @@ O que já foi decidido e vale como regra, técnica e de negócio. Cada item diz 
 
 ## Fluxo de trabalho
 
-| Decisão                                                                                               | Onde                               |
-| ----------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Tudo entra por PR, um por funcionalidade, com o template preenchido; nada direto na `main`.           | `.github/pull_request_template.md` |
-| Commits em Conventional Commits, em português, com escopo: `feat(web):`, `fix(api):`, `docs:`, `ci:`. | Histórico do git                   |
-| Mudou o schema ou a estrutura da API: atualize e renderize de novo o diagrama correspondente.         | `docs/diagramas/README.md`         |
+| Decisão                                                                                                                                                                      | Onde                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Tudo entra por PR, um por funcionalidade, com o template preenchido; nada direto na `main`.                                                                                  | `.github/pull_request_template.md` |
+| Commits em Conventional Commits, em português, com escopo: `feat(web):`, `fix(api):`, `docs:`, `ci:`.                                                                        | Histórico do git                   |
+| Código e conteúdo sob licença própria não comercial: ver, estudar e uso pessoal/recreativo liberados; uso comercial, hospedagem pública e redistribuição só com autorização. | `LICENSE`                          |
+| Mudou o schema ou a estrutura da API: atualize e renderize de novo o diagrama correspondente.                                                                                | `docs/diagramas/README.md`         |

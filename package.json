@@ -1,6 +1,7 @@
 {
   "name": "criptica",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "packageManager": "pnpm@10.11.0",
   "engines": {
     "node": ">=22"

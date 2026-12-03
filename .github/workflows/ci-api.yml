@@ -1,0 +1,67 @@
+name: CI API
+
+# Roda só quando muda algo que a API usa: o app, os pacotes de que depende ou a raiz do monorepo
+on:
+  pull_request:
+    paths: &caminhos
+      - 'apps/api/**'
+      - 'packages/db/**'
+      - 'packages/shared/**'
+      - 'packages/config/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'turbo.json'
+      - '.nvmrc'
+      - '.env.example'
+      - '.github/workflows/ci-api.yml'
+  push:
+    branches: [main]
+    paths: *caminhos
+
+concurrency:
+  group: ci-api-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  # Lint, tipos, testes unitários e build da API (e de db/shared), e o e2e contra um Postgres real
+  verificar:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: criptica
+          POSTGRES_PASSWORD: criptica
+          POSTGRES_DB: criptica
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U criptica" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      # Variáveis de ambiente têm prioridade sobre o .env copiado abaixo
+      DATABASE_URL: postgresql://criptica:criptica@localhost:5432/criptica?schema=public
+      ADMIN_API_KEY: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # versão vem de packageManager no package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp .env.example .env
+      - name: Lint, tipos, testes e build
+        # "..." inclui as dependências da API (db, shared)
+        run: pnpm turbo lint typecheck test build --filter=@criptica/api...
+      - name: Migrations e seed
+        run: |
+          pnpm --filter @criptica/db exec prisma migrate deploy
+          pnpm db:seed
+      - name: E2E da API (a resposta não vaza)
+        run: pnpm --filter @criptica/api test:e2e

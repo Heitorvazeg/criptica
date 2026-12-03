@@ -1,5 +1,6 @@
 name: CI
 
+# Checagens do repositório inteiro. Os testes de cada app ficam em ci-api.yml e ci-web.yml.
 on:
   pull_request:
   push:
@@ -9,28 +10,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  TURBO_TELEMETRY_DISABLED: 1
-  NEXT_TELEMETRY_DISABLED: 1
+permissions:
+  contents: read
+  pull-requests: read # paths-filter lê os arquivos alterados do PR
 
 jobs:
-  # Lint, tipos, testes unitários, build e o e2e da API contra um Postgres real
-  verificar:
+  formatacao:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: criptica
-          POSTGRES_PASSWORD: criptica
-          POSTGRES_DB: criptica
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U criptica" --health-interval 5s --health-timeout 3s --health-retries 10
-    env:
-      # Variáveis de ambiente têm prioridade sobre o .env copiado abaixo
-      DATABASE_URL: postgresql://criptica:criptica@localhost:5432/criptica?schema=public
-      ADMIN_API_KEY: ci
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4 # versão vem de packageManager no package.json
@@ -39,22 +25,36 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: cp .env.example .env
-      - name: Lint, tipos, testes e build
-        run: pnpm turbo lint typecheck test build
       - name: Formatação
         run: pnpm prettier --check .
-      - name: Migrations e seed
-        run: |
-          pnpm --filter @criptica/db exec prisma migrate deploy
-          pnpm db:seed
-      - name: E2E da API (a resposta não vaza)
-        run: pnpm --filter @criptica/api test:e2e
+
+  # A pilha só precisa subir quando muda código, dependências ou infra (não em mudança só de docs)
+  mudancas:
+    runs-on: ubuntu-latest
+    outputs:
+      pilha: ${{ steps.filtro.outputs.pilha }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filtro
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            pilha:
+              - 'apps/**'
+              - 'packages/**'
+              - 'infra/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - '.dockerignore'
+              - '.github/workflows/ci.yml'
 
   # Constrói as imagens, sobe postgres → migrate → api → web → caddy e testa pelo Caddy
   pilha-docker:
     runs-on: ubuntu-latest
-    needs: verificar
+    needs: mudancas
+    if: needs.mudancas.outputs.pilha == 'true'
     steps:
       - uses: actions/checkout@v4
       - name: Segredos da pilha (aleatórios a cada execução)

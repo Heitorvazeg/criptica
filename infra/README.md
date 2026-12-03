@@ -65,6 +65,24 @@ A página "Estamos em reparo" (`caddy/manutencao/index.html`) aparece de dois je
 
 O navegador recebe a página com 503 e `Retry-After: 60`; ela tenta de novo a cada 15 s e recarrega quando o site volta. Chamadas a `/v1/*` recebem JSON `{"code":"EM_MANUTENCAO"}`. As fontes são locais (licença OFL em `caddy/manutencao/assets/fontes/OFL.txt`), sem nenhuma requisição externa.
 
+## Imagens publicadas (GHCR)
+
+O workflow `.github/workflows/publicar.yml` publica três imagens em `ghcr.io/heitorvazeg/` a cada push na `main` que mexa em código ou nos Dockerfiles, a cada tag `v*` e quando disparado à mão na aba Actions:
+
+| Imagem             | Dockerfile              | Alvo      |
+| ------------------ | ----------------------- | --------- |
+| `criptica-api`     | `docker/api.Dockerfile` | `api`     |
+| `criptica-migrate` | `docker/api.Dockerfile` | `migrate` |
+| `criptica-web`     | `docker/web.Dockerfile` | `web`     |
+
+Tags: `latest` (última da `main`), `sha-<commit>` e, para a tag `v1.2.3`, `1.2.3` e `1.2`. O web é construído com `NEXT_PUBLIC_API_URL` vazio, ou seja, espera a API na mesma origem (atrás do Caddy).
+
+```bash
+docker pull ghcr.io/heitorvazeg/criptica-api:latest
+```
+
+Pacote novo nasce privado no GHCR. Para baixar sem login, torne cada imagem pública uma vez em _Package settings → Change visibility_. Enquanto for privada, `docker login ghcr.io` com um token que tenha `read:packages`.
+
 ## Outras hospedagens
 
 As mesmas imagens servem para Railway, Render ou uma VPS. Ao separar os serviços:
